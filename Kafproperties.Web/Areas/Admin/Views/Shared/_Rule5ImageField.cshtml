@@ -1,0 +1,53 @@
+@model ImageUploadFieldModel
+@{
+    var hasMedia = !string.IsNullOrWhiteSpace(Model.ExistingPath);
+    var isVideo = hasMedia && (
+        Model.ExistingPath!.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase) ||
+        Model.ExistingPath.EndsWith(".webm", StringComparison.OrdinalIgnoreCase) ||
+        Model.ExistingPath.EndsWith(".ogg", StringComparison.OrdinalIgnoreCase) ||
+        Model.ExistingPath.EndsWith(".mov", StringComparison.OrdinalIgnoreCase)
+    );
+}
+<div class="mb-3">
+    <label class="admin-form-label" for="@Model.FileInputId">@Model.Label</label>
+    <input type="file"
+           class="admin-input"
+           name="@Model.FileInputName"
+           id="@Model.FileInputId"
+           accept="@Model.Accept"
+           onchange="previewFieldImage(this, '@Model.PreviewContainerId', '@Model.PreviewImgId', '@Model.RemoveInputId')" />
+
+    @if (!string.IsNullOrWhiteSpace(Model.HelpText))
+    {
+        <div class="small text-secondary mt-1">@Model.HelpText</div>
+    }
+
+    <input type="hidden" name="@Model.RemoveInputName" id="@Model.RemoveInputId" value="false" />
+
+    <div id="@Model.PreviewContainerId"
+         class="image-preview-wrapper mt-2"
+         data-has-existing="@(hasMedia ? "true" : "false")"
+         style="@(hasMedia ? "" : "display:none;")">
+        @if (Model.AllowVideoPreview)
+        {
+            <video class="image-preview-thumb" controls muted playsinline
+                   style="max-width: 240px; max-height: 140px; @(isVideo ? "" : "display:none;")"
+                   src="@(isVideo ? Model.ExistingPath : string.Empty)">
+            </video>
+        }
+
+        <img id="@Model.PreviewImgId"
+             src="@(hasMedia && !isVideo ? Model.ExistingPath : string.Empty)"
+             alt="@Model.Label Preview"
+             class="image-preview-thumb"
+             style="@(hasMedia && !isVideo ? "" : "display:none;")" />
+
+        <button type="button"
+                id="@Model.RemoveButtonId"
+                class="image-remove-btn"
+                title="Remove @Model.Label"
+                onclick="removeFieldImage('@(hasMedia ? "true" : "false")', '@Model.FileInputId', '@Model.PreviewContainerId', '@Model.PreviewImgId', '@Model.RemoveInputId')">
+            &times;
+        </button>
+    </div>
+</div>

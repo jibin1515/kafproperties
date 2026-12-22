@@ -1,0 +1,157 @@
+@model NewsPublicDetailsDto
+@{
+    var isArabic = Model.IsArabic;
+    var prefix = isArabic ? "/ar" : "";
+    var article = Model.Article;
+
+    string L(string? en, string? ar) => isArabic && !string.IsNullOrWhiteSpace(ar) ? ar! : (en ?? string.Empty);
+
+    var bannerImagePath = !string.IsNullOrWhiteSpace(article.BannerImagePath)
+        ? article.BannerImagePath
+        : Model.NewsPageBanner?.BannerImagePath;
+    var hasBannerImage = !string.IsNullOrWhiteSpace(bannerImagePath);
+
+    var pageBannerTitle = L(Model.NewsPageBanner?.BannerTitle, Model.NewsPageBanner?.BannerTitleAr);
+    var breadcrumbCurrent = L(Model.NewsPageBanner?.BreadcrumbLabel, Model.NewsPageBanner?.BreadcrumbLabelAr);
+    if (string.IsNullOrWhiteSpace(breadcrumbCurrent))
+    {
+        breadcrumbCurrent = pageBannerTitle;
+    }
+
+    var title = L(article.Title, article.TitleAr);
+    var category = L(article.Category, article.CategoryAr);
+    var bodyHtml = RichHtmlHelper.Normalize(L(article.Content, article.ContentAr));
+    if (string.IsNullOrWhiteSpace(bodyHtml))
+    {
+        bodyHtml = RichHtmlHelper.Normalize(L(article.Summary, article.SummaryAr));
+    }
+    var hasDate = article.PublishedDate != default && article.PublishedDate.Year > 1900;
+    var formattedDate = hasDate ? article.PublishedDate.ToString("MMMM dd, yyyy") : string.Empty;
+    var hasGallery = Model.GalleryImages.Count > 0;
+}
+
+<!-- start page title section -->
+@if (hasBannerImage || !string.IsNullOrWhiteSpace(pageBannerTitle) || !string.IsNullOrWhiteSpace(breadcrumbCurrent))
+{
+    <section class="wow animate__fadeIn @(hasBannerImage ? "parallax" : "bg-extra-dark-gray")"
+             @(hasBannerImage ? Html.Raw($"data-parallax-background-ratio=\"0.5\" style=\"background-image:url('{bannerImagePath}');\"") : Html.Raw(string.Empty))>
+        @if (hasBannerImage)
+        {
+            <div class="opacity-medium bg-extra-dark-gray"></div>
+        }
+        <div class="container position-relative">
+            <div class="row">
+                <div class="col-12 extra-small-screen page-title-large d-flex flex-column justify-content-center text-center">
+                    @if (!string.IsNullOrWhiteSpace(pageBannerTitle))
+                    {
+                        <h1 class="text-white-2 alt-font font-weight-600 letter-spacing-minus-1 margin-15px-bottom">@pageBannerTitle</h1>
+                    }
+                    <div class="breadcrumb alt-font text-small justify-content-center sm-margin-10px-top">
+                        <ul class="text-center">
+                            <li><a href="@(isArabic ? "/ar" : "/")" class="text-dark-gray">@(isArabic ? "الرئيسية" : "Home")</a></li>
+                            <li>@(isArabic ? "المركز الإعلامي" : "Media")</li>
+                            @if (!string.IsNullOrWhiteSpace(breadcrumbCurrent))
+                            {
+                                <li><a href="@prefix/insights-articles" class="text-dark-gray">@breadcrumbCurrent</a></li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+<!-- end page title section -->
+
+<!-- start post item -->
+<section class="newssection">
+    <div class="container">
+        <div class="row">
+            <main class="col-12">
+                <div class="col-12 blog-post-content text-center text-md-@(isArabic ? "end" : "start")">
+                    <div class="blog-text border-all d-inline-block w-100">
+                        <div class="content padding-50px-all sm-padding-20px-all text-center">
+                            @if (!string.IsNullOrWhiteSpace(formattedDate) || !string.IsNullOrWhiteSpace(category))
+                            {
+                                <div class="text-medium-gray text-extra-small margin-5px-bottom text-uppercase alt-font">
+                                    @if (!string.IsNullOrWhiteSpace(formattedDate))
+                                    {
+                                        <span>@(isArabic ? $"نُشر في {formattedDate}" : $"Posted on {formattedDate}")</span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(formattedDate) && !string.IsNullOrWhiteSpace(category))
+                                    {
+                                        @Html.Raw("&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;")
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(category))
+                                    {
+                                        <span class="text-medium-gray">@category</span>
+                                    }
+                                </div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(title))
+                            {
+                                <h2 class="text-extra-dark-gray text-uppercase alt-font text-large font-weight-600 margin-15px-bottom d-block">@title</h2>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(bodyHtml))
+                            {
+                                <div class="m-0">@Html.Raw(bodyHtml)</div>
+                            }
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(article.DetailImagePath))
+                    {
+                        <div>
+                            <img class="w-100" src="@article.DetailImagePath" alt="@(article.DetailImageAltText ?? title)" />
+                        </div>
+                    }
+                </div>
+            </main>
+        </div>
+    </div>
+</section>
+<!-- end post item -->
+
+@if (hasGallery)
+{
+    <!-- start gallery section -->
+    <section class="wow animate__fadeIn pt-0">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="filter-content overflow-hidden">
+                        <ul class="hover-option4 lightbox-gallery portfolio-wrapper grid grid-loading grid-3col xl-grid-3col lg-grid-3col md-grid-2col sm-grid-2col xs-grid-1col gutter-large">
+                            <li class="grid-sizer"></li>
+                            @for (var i = 0; i < Model.GalleryImages.Count; i++)
+                            {
+                                var img = Model.GalleryImages[i];
+                                var delayStep = i % 3;
+                                var delayAttr = delayStep == 0 ? "" : $"data-wow-delay=\"{(delayStep * 0.2):0.0}s\"";
+
+                                <li class="grid-item wow animate__fadeInUp" @Html.Raw(delayAttr)>
+                                    <a href="@img.ImagePath" title="@(img.AltText ?? title)">
+                                        <figure>
+                                            <div class="portfolio-img bg-extra-dark-gray">
+                                                <img src="@img.ImagePath" alt="@(img.AltText ?? title)" class="project-img-gallery" />
+                                            </div>
+                                            <figcaption>
+                                                <div class="portfolio-hover-main text-center">
+                                                    <div class="portfolio-hover-box align-middle">
+                                                        <div class="portfolio-hover-content position-relative">
+                                                            <i class="ti-zoom-in text-white-2 fa-2x"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </figcaption>
+                                        </figure>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- end gallery section -->
+}
+

@@ -1,0 +1,104 @@
+@model NewsPublicIndexDto
+@{
+    var isArabic = Model.IsArabic;
+    var prefix = isArabic ? "/ar" : "";
+
+    string L(string? en, string? ar) => isArabic && !string.IsNullOrWhiteSpace(ar) ? ar! : (en ?? string.Empty);
+
+    var banner = Model.PageBanner;
+    var hasBannerImage = !string.IsNullOrWhiteSpace(banner?.BannerImagePath);
+    var bannerTitle = L(banner?.BannerTitle, banner?.BannerTitleAr);
+    var breadcrumbCurrent = L(banner?.BreadcrumbLabel, banner?.BreadcrumbLabelAr);
+}
+
+<!-- start page title section -->
+@if (hasBannerImage || !string.IsNullOrWhiteSpace(bannerTitle) || !string.IsNullOrWhiteSpace(breadcrumbCurrent))
+{
+    <section class="wow animate__fadeIn @(hasBannerImage ? "parallax" : "bg-extra-dark-gray")"
+             @(hasBannerImage ? Html.Raw($"data-parallax-background-ratio=\"0.5\" style=\"background-image:url('{banner!.BannerImagePath}');\"") : Html.Raw(string.Empty))>
+        @if (hasBannerImage)
+        {
+            <div class="opacity-medium bg-extra-dark-gray"></div>
+        }
+        <div class="container position-relative">
+            <div class="row">
+                <div class="col-12 extra-small-screen page-title-large d-flex flex-column justify-content-center text-center">
+                    @if (!string.IsNullOrWhiteSpace(bannerTitle))
+                    {
+                        <h1 class="text-white-2 alt-font font-weight-600 letter-spacing-minus-1 margin-15px-bottom">@bannerTitle</h1>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(breadcrumbCurrent))
+                    {
+                        <div class="breadcrumb alt-font text-small justify-content-center sm-margin-10px-top">
+                            <ul class="text-center">
+                                <li><a href="@(isArabic ? "/ar" : "/")" class="text-dark-gray">@(isArabic ? "الرئيسية" : "Home")</a></li>
+                                <li>@(isArabic ? "المركز الإعلامي" : "Media")</li>
+                                <li>@breadcrumbCurrent</li>
+                            </ul>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+}
+<!-- end page title section -->
+
+@if (Model.Articles.Count == 0)
+{
+    <section class="wow animate__fadeIn bg-light-gray padding-100px-tb text-center">
+        <div class="container">
+         
+            <p class="text-medium-gray mx-auto mb-4" style="max-width: 560px;">
+                @(isArabic
+                    ? "لم يتم إضافة أي أخبار بعد. يرجى إضافة المقالات من لوحة التحكم."
+                    : "No news articles have been added yet.")
+            </p>
+          
+        </div>
+    </section>
+}
+else
+{
+    <!-- start news grid section -->
+    <section class="wow animate__fadeIn pb-0">
+        <div class="container">
+            <div class="row justify-content-center">
+                @foreach (var article in Model.Articles)
+                {
+                    var title = L(article.Title, article.TitleAr);
+                    var buttonText = L(article.ButtonText, article.ButtonTextAr);
+                    if (string.IsNullOrWhiteSpace(buttonText))
+                    {
+                        buttonText = isArabic ? "اكتشف المزيد" : "Discover More";
+                    }
+                    var detailUrl = $"{prefix}/news/{article.PageUrl}";
+
+                    <div class="col-12 col-sm-12 col-md-6 col-lg-3 col-xl-3 col-xxl-3 margin-four-bottom">
+                        <div class="blog-post blog-post-style2">
+                            @if (!string.IsNullOrWhiteSpace(article.CardImagePath))
+                            {
+                                <div class="blog-post-images overflow-hidden margin-25px-bottom">
+                                    <a href="@detailUrl">
+                                        <img src="@article.CardImagePath" alt="@(article.CardImageAltText ?? title)" />
+                                    </a>
+                                </div>
+                            }
+                            <div class="post-details text-@(isArabic ? "end" : "start")">
+                                @if (!string.IsNullOrWhiteSpace(title))
+                                {
+                                    <a href="@detailUrl" class="post-title text-medium text-extra-dark-gray w-90 d-block lg-w-100">@title</a>
+                                }
+                                <div class="separator-line-horrizontal-full bg-medium-light-gray margin-20px-tb"></div>
+                                <div class="author">
+                                    <a href="@detailUrl" class="btn btn-small btn-dark-gray">@buttonText</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+    <!-- end news grid section -->
+}

@@ -1,0 +1,125 @@
+@model PageSettingFormModel
+@using System.Text.Json
+@{
+    var seoDefaultsMap = StandardPages.Definitions.ToDictionary(
+        d => d.Slug,
+        d => new
+        {
+            metaTitle = d.DefaultSeoTitle,
+            metaTitleAr = d.DefaultSeoTitleAr,
+            metaDescription = d.DefaultSeoDescription,
+            metaDescriptionAr = d.DefaultSeoDescriptionAr
+        });
+    var seoDefaultsJson = JsonSerializer.Serialize(seoDefaultsMap);
+}
+
+<div id="pageSettingsFormFields" data-seo-defaults="@seoDefaultsJson">
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+    <input type="hidden" asp-for="DisplayOrder" />
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="PageName" class="admin-form-label">Page Name <span class="lang-tag en">EN</span> <span class="text-danger">*</span></label>
+            <input asp-for="PageName" id="PageName" class="admin-input" placeholder="e.g. Company Overview" />
+            <span asp-validation-for="PageName" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="PageNameAr" class="admin-form-label">Page Name <span class="lang-tag ar">AR</span></label>
+            <input asp-for="PageNameAr" class="admin-input dir-rtl" />
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="PageSlug" class="admin-form-label">URL Slug <span class="text-danger">*</span></label>
+            @if (Model.IsPermanent)
+            {
+                <input asp-for="PageSlug" id="PageSlug" class="admin-input slug-locked" readonly />
+                <div class="small text-secondary mt-1">Permanent Home route: <code>/</code></div>
+            }
+            else
+            {
+                <div class="slug-input-group">
+                    <span class="slug-prefix-addon">/</span>
+                    <input asp-for="PageSlug" id="PageSlug" class="admin-input" placeholder="about" />
+                </div>
+                <div class="slug-url-preview">Public Route: <span id="pagePublicRoutePreview">/</span></div>
+            }
+            <span asp-validation-for="PageSlug" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6 d-flex align-items-end gap-4 pb-2">
+            <label class="admin-checkbox-label">
+                <input asp-for="IsActive" type="checkbox" disabled="@(Model.IsPermanent ? "disabled" : null)" />
+                <span>Active</span>
+            </label>
+            <label class="admin-checkbox-label">
+                <input asp-for="ShowOnFooter" type="checkbox" />
+                <span>Show in Footer</span>
+            </label>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="BannerTitle" class="admin-form-label">Header Banner Title <span class="lang-tag en">EN</span></label>
+            <input asp-for="BannerTitle" class="admin-input" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="BannerTitleAr" class="admin-form-label">Header Banner Title <span class="lang-tag ar">AR</span></label>
+            <input asp-for="BannerTitleAr" class="admin-input dir-rtl" />
+        </div>
+
+        <div class="col-md-6">
+            <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                Label = "Page Top Header Banner Image",
+                FileInputName = "BannerImageFile",
+                FileInputId = "pageBannerFile",
+                PreviewContainerId = "pageBannerPreviewBox",
+                PreviewImgId = "pageBannerPreviewImg",
+                RemoveButtonId = "pageBannerRemoveBtn",
+                RemoveInputName = "RemoveBannerImage",
+                RemoveInputId = "pageBannerRemoveInput",
+                ExistingPath = Model.BannerImagePath
+            }' />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="BannerAltText" class="admin-form-label">Banner Image Alt Text</label>
+            <input asp-for="BannerAltText" class="admin-input" />
+            <div class="row g-2 mt-2">
+                <div class="col-6">
+                    <label asp-for="BreadcrumbLabel" class="admin-form-label">Breadcrumb <span class="lang-tag en">EN</span></label>
+                    <input asp-for="BreadcrumbLabel" class="admin-input" />
+                </div>
+                <div class="col-6">
+                    <label asp-for="BreadcrumbLabelAr" class="admin-form-label">Breadcrumb <span class="lang-tag ar">AR</span></label>
+                    <input asp-for="BreadcrumbLabelAr" class="admin-input dir-rtl" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr class="my-4" />
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h6 fw-bold mb-0">SEO Metadata</h3>
+        <button type="button" id="loadSeoDefaultsBtn" class="btn-admin-secondary" style="padding: 6px 12px; font-size: 12px;">
+            Load SEO Defaults
+        </button>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="MetaTitle" class="admin-form-label">Meta Title <span class="lang-tag en">EN</span></label>
+            <input asp-for="MetaTitle" id="MetaTitle" class="admin-input" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="MetaTitleAr" class="admin-form-label">Meta Title <span class="lang-tag ar">AR</span></label>
+            <input asp-for="MetaTitleAr" id="MetaTitleAr" class="admin-input dir-rtl" />
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="MetaDescription" class="admin-form-label">Meta Description <span class="lang-tag en">EN</span></label>
+            <textarea asp-for="MetaDescription" id="MetaDescription" rows="3" class="admin-textarea"></textarea>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="MetaDescriptionAr" class="admin-form-label">Meta Description <span class="lang-tag ar">AR</span></label>
+            <textarea asp-for="MetaDescriptionAr" id="MetaDescriptionAr" rows="3" class="admin-textarea dir-rtl"></textarea>
+        </div>
+    </div>
+</div>

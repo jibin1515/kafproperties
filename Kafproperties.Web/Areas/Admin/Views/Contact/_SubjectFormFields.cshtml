@@ -1,0 +1,17 @@
+@model ContactSubjectFormModel
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+<input type="hidden" asp-for="DisplayOrder" />
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Title" class="admin-form-label">Subject Title <span class="lang-tag en">EN</span> <span class="text-danger">*</span></label>
+        <input asp-for="Title" class="admin-input" placeholder="e.g. Property Leasing" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="TitleAr" class="admin-form-label">Subject Title <span class="lang-tag ar">AR</span></label>
+        <input asp-for="TitleAr" class="admin-input dir-rtl" />
+    </div>
+    <div class="col-12">
+        <label class="admin-checkbox-label"><input asp-for="IsActive" type="checkbox" /> <span>Active</span></label>
+    </div>
+</div>

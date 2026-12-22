@@ -1,0 +1,207 @@
+@model AboutAdminDto
+@{
+    ViewData["Title"] = "Company Overview";
+    var overviewActive = Model.Overview?.IsActive ?? true;
+}
+
+<div class="admin-quick-nav">
+    <a href="#sec-overview" class="admin-quick-chip">1. Company Overview</a>
+    <a href="#sec-presence" class="admin-quick-chip">2. Regional Presence</a>
+</div>
+
+@Html.AntiForgeryToken()
+
+<!-- 1. COMPANY OVERVIEW -->
+<section id="sec-overview" class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">1. Company Overview</h2>
+            <p class="admin-card-subtitle">Manage introductory narrative, presence block, and images on the About page.</p>
+        </div>
+        <span class="status-pill @(overviewActive ? "active" : "inactive")">@(overviewActive ? "Active" : "Hidden")</span>
+    </div>
+
+    <form asp-area="Admin" asp-controller="About" asp-action="SaveOverview" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Label <span class="lang-tag en">EN</span></label>
+                <input type="text" name="SectionLabel" class="admin-input" value="@Model.Overview?.SectionLabel" placeholder="ABOUT KAF PROPERTIES" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Label <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="SectionLabelAr" class="admin-input dir-rtl" value="@Model.Overview?.SectionLabelAr" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="admin-form-label">Main Title <span class="lang-tag en">EN</span></label>
+                <input type="text" name="Title" class="admin-input" value="@Model.Overview?.Title" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Main Title <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="TitleAr" class="admin-input dir-rtl" value="@Model.Overview?.TitleAr" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="admin-form-label">Overview Description <span class="lang-tag en">EN</span></label>
+                <textarea name="Description" class="admin-textarea" data-clean-rte="true">@Model.Overview?.Description</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Overview Description <span class="lang-tag ar">AR</span></label>
+                <textarea name="DescriptionAr" class="admin-textarea dir-rtl" data-clean-rte="true">@Model.Overview?.DescriptionAr</textarea>
+            </div>
+
+            <div class="col-md-6">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "Main Overview Image",
+                    FileInputName = "ImageFile",
+                    FileInputId = "aboutMainFile",
+                    PreviewContainerId = "aboutMainPreviewBox",
+                    PreviewImgId = "aboutMainPreviewImg",
+                    RemoveButtonId = "aboutMainRemoveBtn",
+                    RemoveInputName = "RemoveImage",
+                    RemoveInputId = "aboutMainRemoveInput",
+                    ExistingPath = Model.Overview?.ImagePath
+                }' />
+                <label class="admin-form-label">Main Image Alt Text</label>
+                <input type="text" name="ImageAltText" class="admin-input" value="@Model.Overview?.ImageAltText" />
+            </div>
+
+            <div class="col-md-6">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "Global Presence Map / Feature Image",
+                    FileInputName = "PresenceImageFile",
+                    FileInputId = "aboutPresFile",
+                    PreviewContainerId = "aboutPresPreviewBox",
+                    PreviewImgId = "aboutPresPreviewImg",
+                    RemoveButtonId = "aboutPresRemoveBtn",
+                    RemoveInputName = "RemovePresenceImage",
+                    RemoveInputId = "aboutPresRemoveInput",
+                    ExistingPath = Model.Overview?.PresenceImagePath
+                }' />
+                <label class="admin-form-label">Presence Image Alt Text</label>
+                <input type="text" name="PresenceImageAltText" class="admin-input" value="@Model.Overview?.PresenceImageAltText" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="admin-form-label">Presence Title <span class="lang-tag en">EN</span></label>
+                <input type="text" name="PresenceTitle" class="admin-input" value="@Model.Overview?.PresenceTitle" placeholder="Our Geographic Presence" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Presence Title <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="PresenceTitleAr" class="admin-input dir-rtl" value="@Model.Overview?.PresenceTitleAr" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="admin-form-label">Presence Description <span class="lang-tag en">EN</span></label>
+                <textarea name="PresenceDescription" class="admin-textarea" data-clean-rte="true">@Model.Overview?.PresenceDescription</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Presence Description <span class="lang-tag ar">AR</span></label>
+                <textarea name="PresenceDescriptionAr" class="admin-textarea dir-rtl" data-clean-rte="true">@Model.Overview?.PresenceDescriptionAr</textarea>
+            </div>
+
+            <div class="col-12">
+                <label class="admin-checkbox-label">
+                    <input type="checkbox" name="IsActive" value="true" @(overviewActive ? "checked" : "") />
+                    <span>Show Overview Section on Public Page</span>
+                </label>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end mt-3">
+            <button type="submit" class="btn-admin-primary">Save Company Overview</button>
+        </div>
+    </form>
+</section>
+
+<!-- 2. REGIONAL PRESENCE -->
+<section id="sec-presence" class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">2. Regional &amp; Global Presence</h2>
+            <p class="admin-card-subtitle">Manage geographic markets (Kuwait, MENA, Europe, US). Drag rows to swap display order.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="About" asp-action="CreatePresence" class="btn-admin-primary">+ Add Region</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="About" asp-action="SaveRegionalTitle" method="post" class="mb-4 pb-3 border-bottom">
+        @Html.AntiForgeryToken()
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="admin-form-label">Regional Section Title <span class="lang-tag en">EN</span></label>
+                <input type="text" name="regionalSectionTitle" class="admin-input" value="@Model.Overview?.RegionalSectionTitle" placeholder="Regional Presence" />
+            </div>
+            <div class="col-md-5">
+                <label class="admin-form-label">Regional Section Title <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="regionalSectionTitleAr" class="admin-input dir-rtl" value="@Model.Overview?.RegionalSectionTitleAr" />
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn-admin-primary justify-content-center">Save Title</button>
+            </div>
+        </div>
+    </form>
+
+    @if (Model.PresenceItems.Count == 0)
+    {
+        <div class="admin-empty-state">No presence items added yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 48px;"></th>
+                        <th style="width: 72px;">Order</th>
+                        <th>Image</th>
+                        <th>Title (EN)</th>
+                        <th>Title (AR)</th>
+                        <th>Status</th>
+                        <th>Options</th>
+                    </tr>
+                </thead>
+                <tbody id="presenceTableBody">
+                    @foreach (var p in Model.PresenceItems)
+                    {
+                        <tr data-id="@p.Id">
+                            <td class="drag-handle-cell" title="Drag to swap">
+                                <span class="drag-handle-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="9" cy="6" r="1.75"></circle><circle cx="15" cy="6" r="1.75"></circle>
+                                        <circle cx="9" cy="12" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle>
+                                        <circle cx="9" cy="18" r="1.75"></circle><circle cx="15" cy="18" r="1.75"></circle>
+                                    </svg>
+                                </span>
+                            </td>
+                            <td><span class="order-badge">@p.DisplayOrder</span></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(p.ImagePath))
+                                {
+                                    <img src="@p.ImagePath" alt="@p.ImageAltText" class="table-thumb" />
+                                }
+                                else
+                                {
+                                    <span class="text-secondary small">No image</span>
+                                }
+                            </td>
+                            <td>@p.Title</td>
+                            <td class="dir-rtl">@p.TitleAr</td>
+                            <td><span class="status-pill @(p.IsActive ? "active" : "inactive")">@(p.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="table-actions-cell">
+                                <partial name="_TableRowActions" model='new TableRowActionsModel { Id = p.Id, EditAction = "EditPresence", DeleteAction = "DeletePresence" }' />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            initSwapSortableTable("#presenceTableBody", "/Admin/About/UpdatePresenceOrders");
+        });
+    </script>
+}

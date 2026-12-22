@@ -1,0 +1,114 @@
+@inject Kafproperties.Application.Services.IServiceCatalogService ServiceCatalog
+@inject Kafproperties.Application.Services.IContactService ContactService
+@{
+    var isArabic = (bool)(ViewData["IsArabic"] ?? false);
+    var assetBase = isArabic ? "/ar/assests" : "/en/assets";
+    var alternatePath = (string?)ViewData["AlternatePath"] ?? (isArabic ? "/" : "/ar");
+    var langSwitchImg = isArabic ? "/ar/assests/images/en-ar.png" : "/en/assets/images/kaf/arabic.png";
+    var prefix = isArabic ? "/ar" : "";
+
+    var menuServices = await ServiceCatalog.GetMenuServicesAsync();
+    var contactSettings = await ContactService.GetSiteSettingsAsync();
+    var socialLinks = await ContactService.GetActiveSocialLinksAsync();
+
+    var copyright = isArabic
+        ? (!string.IsNullOrWhiteSpace(contactSettings?.CopyrightTextAr) ? contactSettings!.CopyrightTextAr : "جميع الحقوق محفوظة 2026 كاف العقارية.")
+        : (!string.IsNullOrWhiteSpace(contactSettings?.CopyrightText) ? contactSettings!.CopyrightText : "Copyright 2026 Kaf Properties. All Rights Reserved.");
+}
+
+<nav class="navbar no-margin-bottom bootsnav alt-font bg-white sidebar-nav sidebar-nav-style-1 navbar-expand-lg" id="sidebarMenuNav">
+    <div class="col-12 sidenav-header">
+        <div class="logo-holder">
+            <a href="@(isArabic ? "/ar" : "/")" class="d-inline-block logo">
+                <img alt="KAF Properties" src="@assetBase/images/kaf-logo.png" />
+            </a>
+        </div>
+        <div class="lang-btn displayone">
+            <a href="@alternatePath" title="@(isArabic ? "English" : "العربية")">
+                <img alt="@(isArabic ? "English" : "Arabic")" src="@langSwitchImg" />
+            </a>
+        </div>
+        <button class="navbar-toggler mobile-toggle" type="button" id="mobileToggleSidenav">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </div>
+
+    <div class="col-12 px-0">
+        <div id="navbar-menu" class="collapse navbar-collapse no-padding">
+            <ul class="nav navbar-nav navbar-left-sidebar font-weight-500">
+                <li>
+                    <a href="@(isArabic ? "/ar" : "/")" title="@(isArabic ? "الرئيسية" : "Home")">@(isArabic ? "الرئيسية" : "Home")</a>
+                </li>
+
+                <li class="dropdown">
+                    <a data-bs-toggle="dropdown" href="#" title="@(isArabic ? "من نحن" : "About Us")">
+                        @(isArabic ? "من نحن" : "About Us") <i class="fas fa-angle-@(isArabic ? "left" : "right")"></i>
+                    </a>
+                    <ul class="dropdown-menu second-level">
+                        <li><a href="@prefix/about" title="@(isArabic ? "نبذة عن الشركة" : "Company Overview")">@(isArabic ? "نبذة عن الشركة" : "Company Overview")</a></li>
+                        <li><a href="@prefix/vision-mission" title="@(isArabic ? "الرؤية والرسالة والقيم" : "Vision Mission Values")">@(isArabic ? "الرؤية والرسالة والقيم" : "Vision Mission Values")</a></li>
+                        <li><a href="@prefix/board-directors" title="@(isArabic ? "مجلس الإدارة" : "Board of Directors")">@(isArabic ? "مجلس الإدارة" : "Board of Directors")</a></li>
+                    </ul>
+                </li>
+
+                <li class="dropdown">
+                    <a data-bs-toggle="dropdown" href="@prefix/services" title="@(isArabic ? "خدماتنا" : "Services")">
+                        @(isArabic ? "خدماتنا" : "Services") <i class="fas fa-angle-@(isArabic ? "left" : "right")"></i>
+                    </a>
+                    <ul class="dropdown-menu second-level">
+                        @foreach (var s in menuServices)
+                        {
+                            var svcTitle = isArabic && !string.IsNullOrWhiteSpace(s.TitleAr) ? s.TitleAr : s.Title;
+                            <li><a href="@prefix/services/@s.PageUrl" title="@svcTitle">@svcTitle</a></li>
+                        }
+                       
+                    </ul>
+                </li>
+
+                <li>
+                    <a href="@prefix/properties" title="@(isArabic ? "عقاراتنا" : "Our Properties")">@(isArabic ? "عقاراتنا" : "Our Properties")</a>
+                </li>
+
+                <li class="dropdown">
+                    <a data-bs-toggle="dropdown" href="#" title="@(isArabic ? "المركز الإعلامي" : "Media")">
+                        @(isArabic ? "المركز الإعلامي" : "Media") <i class="fas fa-angle-@(isArabic ? "left" : "right")"></i>
+                    </a>
+                    <ul class="dropdown-menu second-level">
+                        <li><a href="@prefix/news" title="@(isArabic ? "الأخبار والمستجدات" : "News & Updates")">@(isArabic ? "الأخبار والمستجدات" : "News & Updates")</a></li>
+                        <li><a href="@prefix/insights-articles" title="@(isArabic ? "رؤى ومقالات" : "Insights & Articles")">@(isArabic ? "رؤى ومقالات" : "Insights & Articles")</a></li>
+                    </ul>
+                </li>
+
+                <li>
+                    <a href="@prefix/contact" title="@(isArabic ? "اتصل بنا" : "Contact Us")">@(isArabic ? "اتصل بنا" : "Contact Us")</a>
+                </li>
+
+                <li>
+                    <div class="side-left-menu-close close-side"></div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-12 position-absolute top-auto bottom-0 left-0 w-100 padding-20px-bottom sm-padding-15px-bottom">
+        <div class="footer-holder">
+            @if (socialLinks.Count > 0)
+            {
+                <div class="icon-social-medium margin-eleven-bottom padding-eight-top sm-padding-15px-top sm-margin-15px-bottom">
+                    @foreach (var link in socialLinks)
+                    {
+                        var iconCls = SocialIconResolver.ResolvePublicIconClass(link.Name);
+                        <a href="@link.Url" target="_blank" rel="noopener" class="text-link-extra-dark-gray" aria-label="@link.Name">
+                            <i class="@iconCls" aria-hidden="true"></i>
+                        </a>
+                    }
+                </div>
+            }
+            <div class="text-medium-gray text-medium-small border-top border-color-extra-light-gray padding-twelve-top sm-padding-15px-top">
+                @copyright
+            </div>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,636 @@
+@model HomePublicPageDto
+@{
+    var isArabic = Model.IsArabic;
+    var assetBase = isArabic ? "/ar/assests" : "/en/assets";
+    var prefix = isArabic ? "/ar" : "";
+
+    string L(string? en, string? ar) => isArabic && !string.IsNullOrWhiteSpace(ar) ? ar! : (en ?? string.Empty);
+
+    string FormatMultiline(string? raw, bool splitOnSpaceIfSingleLine = false)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+        var text = raw.Trim().Replace("\r\n", "\n").Replace("\r", "\n");
+        if (splitOnSpaceIfSingleLine && !text.Contains('\n') && !text.Contains('|'))
+        {
+            return System.Net.WebUtility.HtmlEncode(text).Replace(" ", "<br />");
+        }
+        var lines = text.Split(['\n', '|'], StringSplitOptions.RemoveEmptyEntries)
+            .Select(l => System.Net.WebUtility.HtmlEncode(l.Trim()))
+            .Where(l => l.Length > 0);
+        return string.Join("<br />", lines);
+    }
+
+    string LocalUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return prefix == "" ? "/" : prefix;
+        var clean = url.Trim();
+        if (clean.StartsWith("http", StringComparison.OrdinalIgnoreCase) || clean.StartsWith('#')) return clean;
+        if (!clean.StartsWith('/')) clean = "/" + clean;
+        return isArabic && !clean.StartsWith("/ar", StringComparison.OrdinalIgnoreCase)
+            ? (clean == "/" ? "/ar" : "/ar" + clean)
+            : clean;
+    }
+
+    bool IsSecVisible(string key) => !Model.SectionVisibility.TryGetValue(key, out var visible) || visible;
+
+    var showBanner = IsSecVisible(HomepageSections.Banner) && (Model.Banners.Count > 0 || Model.HeroSetting != null);
+    var showIntro = IsSecVisible(HomepageSections.Intro) && Model.Intro != null && Model.Intro.IsActive;
+    var showServices = IsSecVisible(HomepageSections.Services) && Model.ServiceSection != null && Model.ServiceSection.IsActive;
+    var showProperties = IsSecVisible(HomepageSections.Properties) && Model.PropertySection != null && Model.PropertySection.IsActive;
+    var showNews = IsSecVisible(HomepageSections.News) && Model.NewsSection != null && Model.NewsSection.IsActive;
+    var showContact = IsSecVisible(HomepageSections.Contact) && Model.ContactSetting != null && Model.ContactSetting.IsActive;
+
+    var hasAnyContent = showBanner || showIntro || showServices || showProperties || showNews || showContact;
+}
+
+@if (!hasAnyContent)
+{
+    <section class="wow animate__fadeIn bg-light-gray padding-100px-tb text-center" style="min-height: 75vh; display: flex; align-items: center;">
+        <div class="container">
+            <img src="@assetBase/images/kaf-logo.png" alt="KAF Properties" style="max-height: 64px;" class="mb-4" />
+            <h1 class="alt-font text-extra-dark-gray font-weight-600 h3 mb-3">
+                @(isArabic ? "كاف العقارية" : "KAF Properties")
+            </h1>
+            <p class="text-medium-gray mx-auto mb-4" style="max-width: 560px;">
+                @(isArabic
+                    ? "لم يتم إضافة محتوى الصفحة الرئيسية بعد. يرجى تسجيل الدخول إلى لوحة التحكم لإدارة الأقسام والبيانات."
+                    : "Homepage content has not been added yet. Sign in to the CMS Admin Panel to configure banners, sections, services, and properties.")
+            </p>
+            <a href="/Admin/Account/Login" class="btn btn-medium btn-dark-gray">
+                @(isArabic ? "الدخول إلى لوحة التحكم" : "Open Admin Panel")
+            </a>
+        </div>
+    </section>
+}
+else
+{
+    @if (showBanner)
+    {
+        var heroLogo = !string.IsNullOrWhiteSpace(Model.HeroSetting?.LogoPath)
+            ? Model.HeroSetting!.LogoPath!
+            : $"{assetBase}/images/kaf-logo.png";
+        var heroAlt = !string.IsNullOrWhiteSpace(Model.HeroSetting?.LogoAltText)
+            ? Model.HeroSetting!.LogoAltText!
+            : "KAF Properties";
+        var heroTagline = L(Model.HeroSetting?.Tagline, Model.HeroSetting?.TaglineAr);
+
+        <div class="section-with-side-design">
+            <div class="section-side-panel section-side-hero">
+                <a href="@(isArabic ? "/ar" : "/")" class="section-side-logo">
+                    <img src="@heroLogo" alt="@heroAlt" />
+                </a>
+                @if (!string.IsNullOrWhiteSpace(heroTagline))
+                {
+                    <div class="section-side-tagline">
+                        <span class="side-stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                        <p>@Html.Raw(FormatMultiline(heroTagline))</p>
+                    </div>
+                }
+            </div>
+
+            <section class="hero-slider">
+                @for (var i = 0; i < Model.Banners.Count; i++)
+                {
+                    var slide = Model.Banners[i];
+                    var isVideo = string.Equals(slide.MediaType, "Video", StringComparison.OrdinalIgnoreCase);
+                    var slideTitle = L(slide.Title, slide.TitleAr);
+                    var slideDesc = L(slide.Description, slide.DescriptionAr);
+                    var btnText = L(slide.ButtonText, slide.ButtonTextAr);
+                    var btnLink = LocalUrl(slide.ButtonLink);
+
+                    <div class="hero-slide @(i == 0 ? "active" : "")">
+                        @if (!string.IsNullOrWhiteSpace(slide.MediaPath))
+                        {
+                            if (isVideo)
+                            {
+                                <video class="slide-media video-bg" autoplay muted loop playsinline>
+                                    <source src="@slide.MediaPath" type="video/mp4" />
+                                </video>
+                            }
+                            else
+                            {
+                                <div class="slide-media image-zoom" style="background-image:url('@slide.MediaPath');" role="img" aria-label="@slide.MediaAltText"></div>
+                            }
+                        }
+
+                        <div class="container full-screen position-relative">
+                            @if (!string.IsNullOrWhiteSpace(slideTitle) || !string.IsNullOrWhiteSpace(slideDesc) || !string.IsNullOrWhiteSpace(btnText))
+                            {
+                                <div class="hero-content">
+                                    @if (!string.IsNullOrWhiteSpace(slideTitle))
+                                    {
+                                        <div class="title-large">@slideTitle</div>
+                                    }
+                                    <div class="separator-line"></div>
+                                    @if (!string.IsNullOrWhiteSpace(slideDesc))
+                                    {
+                                        <span>@slideDesc</span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(btnText))
+                                    {
+                                        <a href="@btnLink" class="btn btn-dark-gray btn-medium">@btnText</a>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @if (Model.Banners.Count > 1)
+                {
+                    <div class="slider-navigation">
+                        <button type="button" class="slider-arrow prev-slide" aria-label="Previous slide">
+                            <i class="ti-angle-@(isArabic ? "right" : "left")"></i>
+                        </button>
+                        <button type="button" class="slider-arrow next-slide" aria-label="Next slide">
+                            <i class="ti-angle-@(isArabic ? "left" : "right")"></i>
+                        </button>
+                    </div>
+                }
+
+                <div class="down-section text-center">
+                    <a href="#why" class="section-link scrollicon">
+                        <i class="ti-mouse bounce"></i>
+                    </a>
+                </div>
+            </section>
+        </div>
+    }
+
+    @if (showIntro)
+    {
+        var introTitle = L(Model.Intro!.Title, Model.Intro.TitleAr);
+        var introDesc = RichHtmlHelper.Normalize(L(Model.Intro.Description, Model.Intro.DescriptionAr));
+
+        <div class="section-with-side-design">
+            <div class="section-side-panel section-side-decoration">
+                <span class="side-stripes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+
+            <section id="why" class="wow animate__fadeIn lg-padding-two-lr sm-no-padding-lr">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-12 col-lg-12 col-md-12 col-sm-12 feature-box-1 md-margin-60px-bottom sm-margin-40px-bottom wow animate__fadeIn">
+                            @if (!string.IsNullOrWhiteSpace(introTitle))
+                            {
+                                <div class="d-flex align-items-center margin-15px-bottom alt-font">
+                                    <h2 class="char-value letter-spacing-minus-1 text-medium-gray font-weight-300 mb-0">@introTitle</h2>
+                                </div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(introDesc))
+                            {
+                                <div class="w-100 lg-w-100">@Html.Raw(introDesc)</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    }
+
+    @if (showServices)
+    {
+        var svc = Model.ServiceSection!;
+        var sideTitle = L(svc.SidePanelTitle, svc.SidePanelTitleAr);
+        var svcTitle = L(svc.Title, svc.TitleAr);
+        var svcDesc = RichHtmlHelper.Normalize(L(svc.Description, svc.DescriptionAr));
+        var svcBtnText = L(svc.ButtonText, svc.ButtonTextAr);
+        var svcBtnLink = LocalUrl(svc.ButtonLink);
+
+        <div class="section-with-side-design">
+            <div class="section-side-panel section-side-services">
+                <span class="side-stripes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                @if (!string.IsNullOrWhiteSpace(sideTitle))
+                {
+                    <strong>@Html.Raw(FormatMultiline(sideTitle, splitOnSpaceIfSingleLine: !isArabic))</strong>
+                }
+            </div>
+
+            <section class="wow animate__fadeIn md-no-padding-bottom sm-padding-50px-bottom pt-0">
+                <div class="container">
+                    <div class="row align-items-stretch service-row">
+                        @if (!string.IsNullOrWhiteSpace(svc.Image1Path))
+                        {
+                            <div class="col-12 col-xl-3 col-sm-6 text-center ps-0 lg-padding-15px-left md-no-padding service-image-col wow animate__fadeIn">
+                                <img src="@svc.Image1Path" alt="@svc.Image1AltText" class="w-100 service-image" />
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(svc.Image2Path))
+                        {
+                            <div class="col-12 col-xl-3 col-sm-6 text-center ps-0 lg-padding-15px-left md-no-padding service-image-col wow animate__fadeIn" data-wow-delay="0.2s">
+                                <img src="@svc.Image2Path" alt="@svc.Image2AltText" class="w-100 service-image" />
+                            </div>
+                        }
+                        <div class="col-12 @(string.IsNullOrWhiteSpace(svc.Image1Path) && string.IsNullOrWhiteSpace(svc.Image2Path) ? "col-xl-12" : "col-xl-6") ps-0 lg-margin-15px-top md-no-margin-top md-no-padding-right service-content-col wow animate__fadeIn" data-wow-delay="0.4s">
+                            <div class="d-flex flex-column align-content-center justify-content-center padding-seven-all md-padding-ten-all text-lg-start sm-padding-five-lr sm-padding-fifteen-tb w-100 h-100 servicesdiv">
+                                @if (!string.IsNullOrWhiteSpace(svcTitle))
+                                {
+                                    <h5 class="alt-font font-weight-700 text-extra-dark-gray margin-20px-bottom text-uppercase">@svcTitle</h5>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(svcDesc))
+                                {
+                                    <div class="margin-15px-bottom">@Html.Raw(svcDesc)</div>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(svcBtnText))
+                                {
+                                    <a class="btn btn-very-small btn-transparent-white" href="@svcBtnLink">@svcBtnText</a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    }
+
+    @if (showProperties)
+    {
+        var propSec = Model.PropertySection!;
+        var propSideTitle = L(propSec.SidePanelTitle, propSec.SidePanelTitleAr);
+        var propLocations = L(propSec.SidePanelLocations, propSec.SidePanelLocationsAr);
+        var propTitle = L(propSec.Title, propSec.TitleAr);
+        var propDesc = RichHtmlHelper.Normalize(L(propSec.Description, propSec.DescriptionAr));
+
+        <div class="section-with-side-design">
+            <div class="section-side-panel section-side-properties">
+                <span class="side-stripes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                @if (!string.IsNullOrWhiteSpace(propSideTitle))
+                {
+                    <strong>@Html.Raw(FormatMultiline(propSideTitle))</strong>
+                }
+                @if (!string.IsNullOrWhiteSpace(propLocations))
+                {
+                    <p>@Html.Raw(FormatMultiline(propLocations))</p>
+                }
+            </div>
+
+            <section class="p-0 top-space wow animate__fadeIn properties">
+                <div class="container-fluid padding-30px-lr sm-padding-15px-lr">
+                    <div class="row justify-content-center">
+                        <div class="col-12 col-xl-8 col-lg-8 col-md-10 col-sm-10 margin-four-bottom md-margin-40px-bottom text-center last-paragraph-no-margin">
+                            @if (!string.IsNullOrWhiteSpace(propTitle))
+                            {
+                                <h5 class="alt-font font-weight-700 text-extra-dark-gray margin-15px-bottom text-uppercase">@propTitle</h5>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(propDesc))
+                            {
+                                <div class="w-90 mx-auto sm-w-100 sm-no-margin-bottom">@Html.Raw(propDesc)</div>
+                            }
+                        </div>
+                    </div>
+
+                    @if (Model.Properties.Count > 0)
+                    {
+                        <div class="swiper-container one-fourth-screen sm-h-400px white-move"
+                             data-slider-options='{"loop": @(Model.Properties.Count > 2 ? "true" : "false"), "slidesPerView": 1, "allowTouchMove": true, "autoplay": {"delay": 3000, "disableOnInteraction": false}, "keyboard": {"enabled": true, "onlyInViewport": true}, "pagination": {"el": ".swiper-pagination", "clickable": true}, "breakpoints": {"768": {"slidesPerView": 2}}}'>
+                            <div class="swiper-wrapper">
+                                @foreach (var prop in Model.Properties)
+                                {
+                                    var pTitle = L(prop.Title, prop.TitleAr);
+                                    var pCat = L(prop.PropertyCategory?.Name ?? prop.CategoryLabel, prop.PropertyCategory?.NameAr ?? prop.CategoryLabelAr);
+                                    var pBtn = L(prop.ButtonText, prop.ButtonTextAr);
+                                    if (string.IsNullOrWhiteSpace(pBtn)) pBtn = isArabic ? "اكتشف المزيد" : "Discover More";
+
+                                    <div class="swiper-slide cover-background" style="@(!string.IsNullOrWhiteSpace(prop.CardImagePath) ? $"background-image:url('{prop.CardImagePath}')" : "background:#1e293b;")">
+                                        <div class="opacity-extra-medium bg-extra-dark-gray"></div>
+                                        <div class="container h-100 position-relative">
+                                            <div class="row h-100">
+                                                <div class="col-12 col-lg-12 col-md-12 mx-auto slide-content d-flex flex-column justify-content-center text-center">
+                                                    <div class="padding-50px-all sm-padding-30px-all bg-black-opacity">
+                                                        @if (!string.IsNullOrWhiteSpace(pCat))
+                                                        {
+                                                            <a href="@prefix/properties/@prop.PageUrl" class="text-white text-meduim-small text-uppercase alt-font font-weight-600 margin-10px-bottom d-inline-block">@pCat</a>
+                                                        }
+                                                        <h4><a href="@prefix/properties/@prop.PageUrl" class="font-weight-600 text-white-2 alt-font">@pTitle</a></h4>
+                                                        <a class="btn btn-very-small btn-transparent-white" href="@prefix/properties/@prop.PageUrl">@pBtn</a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            <div class="swiper-pagination swiper-pagination-white"></div>
+                        </div>
+                    }
+                </div>
+            </section>
+        </div>
+    }
+
+    @if (showNews)
+    {
+        var newsSec = Model.NewsSection!;
+        var newsSideTitle = L(newsSec.SidePanelTitle, newsSec.SidePanelTitleAr);
+        var newsTitle = L(newsSec.Title, newsSec.TitleAr);
+        var newsDesc = RichHtmlHelper.Normalize(L(newsSec.Description, newsSec.DescriptionAr));
+
+        <div class="section-with-side-design">
+            <div class="section-side-panel section-side-news">
+                <span class="side-stripes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                @if (!string.IsNullOrWhiteSpace(newsSideTitle))
+                {
+                    <strong>@Html.Raw(FormatMultiline(newsSideTitle, splitOnSpaceIfSingleLine: !isArabic))</strong>
+                }
+            </div>
+
+            <section class="wow animate__fadeIn pb-0">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-12 col-sm-8 col-xl-7 col-xxl-7 margin-four-bottom md-margin-40px-bottom sm-margin-30px-bottom text-center">
+                            @if (!string.IsNullOrWhiteSpace(newsTitle))
+                            {
+                                <h5 class="alt-font font-weight-700 text-extra-dark-gray margin-20px-bottom text-uppercase">@newsTitle</h5>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(newsDesc))
+                            {
+                                <div class="mx-auto mb-0">@Html.Raw(newsDesc)</div>
+                            }
+                        </div>
+                    </div>
+
+                    @if (Model.NewsArticles.Count > 0)
+                    {
+                        <div class="row">
+                            <div class="col-12 blog-content">
+                                <div class="swiper-container news-slider"
+                                     data-slider-options='{"slidesPerView": 4, "spaceBetween": 30, "loop": @(Model.NewsArticles.Count > 4 ? "true" : "false"), "speed": 800, "autoplay": {"delay": 5000, "disableOnInteraction": false}, "navigation": {"nextEl": ".news-next", "prevEl": ".news-prev"}, "breakpoints": {"320": {"slidesPerView": 1, "spaceBetween": 15}, "576": {"slidesPerView": 2, "spaceBetween": 20}, "992": {"slidesPerView": 3, "spaceBetween": 25}, "1200": {"slidesPerView": 4, "spaceBetween": 30}}}'>
+                                    <div class="swiper-wrapper">
+                                        @foreach (var art in Model.NewsArticles)
+                                        {
+                                            var aTitle = L(art.Title, art.TitleAr);
+                                            var aBtn = L(art.ButtonText, art.ButtonTextAr);
+                                            if (string.IsNullOrWhiteSpace(aBtn)) aBtn = isArabic ? "اكتشف المزيد" : "Discover More";
+
+                                            <div class="swiper-slide">
+                                                <div class="blog-post blog-post-style2 margin-50px-bottom">
+                                                    @if (!string.IsNullOrWhiteSpace(art.CardImagePath))
+                                                    {
+                                                        <div class="blog-post-images overflow-hidden margin-25px-bottom">
+                                                            <a href="@prefix/news/@art.PageUrl">
+                                                                <img src="@art.CardImagePath" alt="@(art.CardImageAltText ?? aTitle)" />
+                                                            </a>
+                                                        </div>
+                                                    }
+                                                    <div class="post-details">
+                                                        <a href="@prefix/news/@art.PageUrl" class="post-title text-medium text-extra-dark-gray w-90 d-block lg-w-100">@aTitle</a>
+                                                        <div class="separator-line-horrizontal-full bg-medium-light-gray margin-20px-tb"></div>
+                                                        <div class="author">
+                                                            <a href="@prefix/news/@art.PageUrl" class="btn btn-small btn-dark-gray">@aBtn</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="swiper-button-prev news-prev"><i class="ti-angle-@(isArabic ? "right" : "left")"></i></div>
+                                    <div class="swiper-button-next news-next"><i class="ti-angle-@(isArabic ? "left" : "right")"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
+        </div>
+    }
+
+    @if (showContact)
+    {
+        var c = Model.ContactSetting!;
+        var formSub = L(c.HomeFormSubTitle, c.HomeFormSubTitleAr);
+        var formTitle = L(c.HomeFormTitle, c.HomeFormTitleAr);
+        var addrTitle = L(c.HomeAddressTitle, c.HomeAddressTitleAr);
+        var addrBody = RichHtmlHelper.Normalize(L(c.HomeAddress, c.HomeAddressAr));
+        if (string.IsNullOrWhiteSpace(addrBody)) addrBody = L(c.Address, c.AddressAr);
+
+        <section id="contact" class="wow animate__fadeIn pt-0">
+            <div class="container">
+                <div class="row row-cols-1 row-cols-lg-2">
+                    @if (!string.IsNullOrWhiteSpace(c.MapEmbedUrl))
+                    {
+                        <div class="col cover-background wow animate__fadeIn">
+                            <iframe src="@c.MapEmbedUrl" width="100%" height="100%" frameborder="0" style="border:0; min-height:460px;" allowfullscreen loading="lazy" title="KAF Properties Location"></iframe>
+                        </div>
+                    }
+                    <div class="col text-center padding-six-lr padding-five-half-tb lg-padding-four-lr md-padding-ten-half-tb md-padding-twelve-half-lr sm-padding-15px-lr wow animate__fadeIn pt-2 pb-2">
+                        @if (!string.IsNullOrWhiteSpace(formSub))
+                        {
+                            <div class="text-medium-gray alt-font text-small text-uppercase margin-5px-bottom sm-margin-three-bottom">@formSub</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(formTitle))
+                        {
+                            <h5 class="margin-20px-bottom alt-font font-weight-700 text-uppercase sm-margin-ten-bottom">@formTitle</h5>
+                        }
+
+                        <form id="homeFeedbackForm" method="post" action="@(isArabic ? "/ar/home/feedback" : "/home/feedback")" novalidate>
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="isArabic" value="@(isArabic ? "true" : "false")" />
+                            <div class="row">
+                                <div class="col-12">
+                                    <div id="feedbackFormStatus" class="form-results d-none mb-3 text-@(isArabic ? "end" : "start")" role="alert"></div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <input type="text" name="name" id="name" required minlength="2" placeholder="@(isArabic ? "الاسم *" : "Name *")" class="bg-transparent border-color-medium-dark-gray medium-input required" />
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <input type="tel" name="phone" id="phone" placeholder="@(isArabic ? "الهاتف" : "Phone")" class="bg-transparent border-color-medium-dark-gray medium-input" />
+                                </div>
+                                <div class="col-12 col-md-12">
+                                    <input type="email" name="email" id="email" required placeholder="@(isArabic ? "البريد الإلكتروني *" : "E-mail *")" class="bg-transparent border-color-medium-dark-gray medium-input required" />
+                                </div>
+                                <div class="col-12">
+                                    <textarea name="message" id="comment" required minlength="10" placeholder="@(isArabic ? "رسالتك *" : "Describe your project")" rows="7" class="bg-transparent border-color-medium-dark-gray medium-textarea"></textarea>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(ViewData["RecaptchaSiteKey"] as string))
+                                {
+                                    <div class="col-12 d-flex justify-content-center mb-3">
+                                        <div class="g-recaptcha" data-sitekey="@ViewData["RecaptchaSiteKey"]"></div>
+                                    </div>
+                                }
+                                <div class="col-12 text-center">
+                                    <button id="fbSubmitBtn" type="submit" class="btn btn-deep-pink btn-medium margin-15px-top">@(isArabic ? "إرسال الرسالة" : "send message")</button>
+                                </div>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(addrBody))
+                            {
+                                <div class="row row-cols-1 row-cols-lg-1 justify-content-center g-0 mt-4">
+                                    <div class="col image-hover-style-3 last-paragraph-no-margin">
+                                        <div class="feature-box-wrap">
+                                            <div class="w-100 d-table arrow-top">
+                                                <div class="d-table-cell align-middle padding-eighteen-lr lg-padding-twelve-lr text-center md-padding-ten-lr sm-padding-seven-all">
+                                                    @if (!string.IsNullOrWhiteSpace(addrTitle))
+                                                    {
+                                                        <div class="text-extra-dark-gray text-uppercase alt-font font-weight-600 margin-5px-bottom">@addrTitle</div>
+                                                    }
+                                                    <div class="w-100 mx-auto text-medium xl-w-100 lg-w-100">@Html.Raw(addrBody)</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            @if (Model.SocialLinks.Count > 0)
+                            {
+                                <div class="row mt-3">
+                                    <div class="col-12 text-center social-style-1 social-icon-style-5">
+                                        <ul class="large-icon mb-0">
+                                            @foreach (var link in Model.SocialLinks)
+                                            {
+                                                var iconCls = SocialIconResolver.ResolvePublicIconClass(link.Name);
+                                                var wrapCls = SocialIconResolver.ResolvePublicWrapperClass(link.Name);
+                                                <li>
+                                                    <a class="@wrapCls" href="@link.Url" target="_blank" rel="noopener" aria-label="@link.Name">
+                                                        <i class="@iconCls"></i><span></span>
+                                                    </a>
+                                                </li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </div>
+                            }
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
+}
+
+@section Scripts {
+    @if (!string.IsNullOrWhiteSpace(ViewData["RecaptchaSiteKey"] as string))
+    {
+        <script src="https://www.google.com/recaptcha/api.js?hl=@(isArabic ? "ar" : "en")" async defer></script>
+    }
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const slides = document.querySelectorAll(".hero-slide");
+            const nextBtn = document.querySelector(".next-slide");
+            const prevBtn = document.querySelector(".prev-slide");
+
+            if (slides.length > 0) {
+                let currentSlide = 0;
+                let slideInterval;
+
+                function showSlide(index) {
+                    slides[currentSlide].classList.remove("active");
+                    currentSlide = (index + slides.length) % slides.length;
+                    slides[currentSlide].classList.add("active");
+
+                    const image = slides[currentSlide].querySelector(".image-zoom");
+                    if (image) {
+                        image.style.animation = "none";
+                        void image.offsetWidth;
+                        image.style.animation = "zoomOut 8s ease-out forwards";
+                    }
+
+                    const video = slides[currentSlide].querySelector("video");
+                    if (video) {
+                        video.currentTime = 0;
+                        video.play().catch(function () { });
+                    }
+
+                    resetTimer();
+                }
+
+                function nextSlide() { showSlide(currentSlide + 1); }
+                function prevSlide() { showSlide(currentSlide - 1); }
+                function resetTimer() {
+                    clearInterval(slideInterval);
+                    if (slides.length > 1) slideInterval = setInterval(nextSlide, 6000);
+                }
+
+                if (nextBtn) nextBtn.addEventListener("click", nextSlide);
+                if (prevBtn) prevBtn.addEventListener("click", prevSlide);
+                resetTimer();
+            }
+
+            const form = document.getElementById("homeFeedbackForm");
+            const statusEl = document.getElementById("feedbackFormStatus");
+            const submitBtn = document.getElementById("fbSubmitBtn");
+            if (form && statusEl && submitBtn) {
+                const isAr = @(isArabic ? "true" : "false");
+                const defaultBtnText = submitBtn.textContent;
+                let isSubmitting = false;
+
+                function showStatus(type, text) {
+                    statusEl.className = "alert alert-" + type + " mb-3 text-" + (isAr ? "end" : "start");
+                    statusEl.textContent = text;
+                }
+
+                form.addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    if (isSubmitting) return;
+
+                    const nameVal = (document.getElementById("name")?.value || "").trim();
+                    const phoneVal = (document.getElementById("phone")?.value || "").trim();
+                    const emailVal = (document.getElementById("email")?.value || "").trim();
+                    const msgVal = (document.getElementById("comment")?.value || "").trim();
+
+                    const emailOk = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/.test(emailVal);
+                    const phoneOk = phoneVal === "" || /^[+\d\s\-()]{7,20}$/.test(phoneVal);
+
+                    if (nameVal.length < 2) {
+                        showStatus("danger", isAr ? "يرجى إدخال اسمك الكامل (حرفين على الأقل)." : "Please enter your full name (at least 2 characters).");
+                        document.getElementById("name")?.focus();
+                        return;
+                    }
+                    if (!emailOk) {
+                        showStatus("danger", isAr ? "يرجى إدخال بريد إلكتروني صحيح." : "Please enter a valid email address.");
+                        document.getElementById("email")?.focus();
+                        return;
+                    }
+                    if (!phoneOk) {
+                        showStatus("danger", isAr ? "يرجى إدخال رقم هاتف صحيح." : "Please enter a valid phone number.");
+                        document.getElementById("phone")?.focus();
+                        return;
+                    }
+                    if (msgVal.length < 10) {
+                        showStatus("danger", isAr ? "يرجى كتابة رسالة لا تقل عن 10 أحرف." : "Please enter a message of at least 10 characters.");
+                        document.getElementById("comment")?.focus();
+                        return;
+                    }
+                    if (window.grecaptcha && document.querySelector("#homeFeedbackForm .g-recaptcha")) {
+                        if (!grecaptcha.getResponse()) {
+                            showStatus("danger", isAr ? "يرجى التحقق من مربع reCAPTCHA قبل إرسال الرسالة." : "Please complete the reCAPTCHA checkbox before sending your message.");
+                            return;
+                        }
+                    }
+
+                    isSubmitting = true;
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = isAr ? "جارٍ الإرسال..." : "Sending...";
+                    showStatus("info", isAr ? "جارٍ إرسال رسالتك، يرجى الانتظار..." : "Sending your message, please wait...");
+
+                    fetch(form.action, {
+                        method: "POST",
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest",
+                            "Accept": "application/json"
+                        },
+                        body: new FormData(form)
+                    })
+                    .then(r => r.json().catch(() => ({ ok: false, message: isAr ? "استجابة غير متوقعة." : "Unexpected response." })).then(data => ({ ok: r.ok && data.ok, data })))
+                    .then(({ ok, data }) => {
+                        showStatus(ok ? "success" : "danger", data.message || (ok ? (isAr ? "تم إرسال رسالتك بنجاح. سنتواصل معك قريباً." : "Your message has been sent successfully. We'll be in touch soon!") : (isAr ? "تعذر إرسال الرسالة." : "Could not send message.")));
+                        if (ok) {
+                            form.reset();
+                            if (window.grecaptcha && document.querySelector("#homeFeedbackForm .g-recaptcha")) {
+                                grecaptcha.reset();
+                            }
+                        }
+                    })
+                    .catch(() => {
+                        showStatus("danger", isAr ? "خطأ في الشبكة. يرجى المحاولة مرة أخرى." : "Network error. Please try again.");
+                    })
+                    .finally(() => {
+                        isSubmitting = false;
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = defaultBtnText;
+                    });
+                });
+            }
+        });
+    </script>
+}

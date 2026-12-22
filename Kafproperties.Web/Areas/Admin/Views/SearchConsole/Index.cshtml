@@ -1,0 +1,170 @@
+@{
+    ViewData["Title"] = "Search Console";
+}
+
+@section Styles
+{
+    <partial name="_ModuleMap" />
+    <link rel="stylesheet" href="~/admin/css/analytics.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/admin/css/search-console.css" asp-append-version="true" />
+}
+
+<div class="an sc is-loading" id="an">
+    <div class="an-head">
+        <p class="an-sub">How <b>kafproperties.com</b> performs in Google Search &middot; <span id="scPeriod">last 28 days</span></p>
+        <div class="an-filters">
+            <span class="sc-demo" id="scDemo" hidden><span data-icon="sparkles" data-size="16"></span> Demo data &mdash; connect Google API to go live</span>
+            <select id="fRange" class="an-pill" aria-label="Date range">
+                <option value="7d">Last 7 days</option>
+                <option value="28d" selected>Last 28 days</option>
+                <option value="3m">Last 3 months</option>
+                <option value="6m">Last 6 months</option>
+                <option value="12m">Last 12 months</option>
+                <option value="16m">Last 16 months</option>
+            </select>
+            <select id="fCountry" class="an-pill" aria-label="Country"><option value="ALL">All countries</option></select>
+            <select id="fDevice" class="an-pill" aria-label="Device">
+                <option value="ALL">All devices</option>
+                <option value="MOBILE">Mobile</option>
+                <option value="DESKTOP">Desktop</option>
+                <option value="TABLET">Tablet</option>
+            </select>
+        </div>
+    </div>
+    <div id="anBanner" class="an-banner" hidden role="status"></div>
+
+    <div class="an-grid an-stats sc-kpis" role="group" aria-label="Metrics shown in the chart">
+        <button type="button" class="an-card sc-kpi" data-metric="clicks" aria-pressed="true">
+            <span class="sc-kpi-top"><span class="an-stat-ic tone-blue" data-icon="click" data-size="24"></span><span class="sc-delta" id="dClicks"></span></span>
+            <span class="sc-kpi-n" id="kClicks">&ndash;</span>
+            <span class="sc-kpi-l">Total clicks</span>
+            <span class="sc-kpi-s">Visitors clicking through from Search</span>
+        </button>
+        <button type="button" class="an-card sc-kpi" data-metric="impressions" aria-pressed="true">
+            <span class="sc-kpi-top"><span class="an-stat-ic tone-pink" data-icon="eye" data-size="24"></span><span class="sc-delta" id="dImpressions"></span></span>
+            <span class="sc-kpi-n" id="kImpressions">&ndash;</span>
+            <span class="sc-kpi-l">Total impressions</span>
+            <span class="sc-kpi-s">Times pages appeared in results</span>
+        </button>
+        <button type="button" class="an-card sc-kpi" data-metric="ctr" aria-pressed="false">
+            <span class="sc-kpi-top"><span class="an-stat-ic tone-orange" data-icon="percent" data-size="24"></span><span class="sc-delta" id="dCtr"></span></span>
+            <span class="sc-kpi-n" id="kCtr">&ndash;</span>
+            <span class="sc-kpi-l">Average CTR</span>
+            <span class="sc-kpi-s">Share of impressions becoming clicks</span>
+        </button>
+        <button type="button" class="an-card sc-kpi" data-metric="position" aria-pressed="false">
+            <span class="sc-kpi-top"><span class="an-stat-ic tone-navy" data-icon="trendingUp" data-size="24"></span><span class="sc-delta" id="dPosition"></span></span>
+            <span class="sc-kpi-n" id="kPosition">&ndash;</span>
+            <span class="sc-kpi-l">Average position</span>
+            <span class="sc-kpi-s">Average ranking (1 = top spot)</span>
+        </button>
+    </div>
+
+    <section class="an-card sc-block" aria-label="Performance over time">
+        <h2>Performance <small id="scChartHint">Click a card above to show or hide a metric</small></h2>
+        <div class="sc-chart" id="scChart" tabindex="0" role="img" aria-label="Chart of the selected metrics by day"></div>
+    </section>
+
+    <section class="an-card sc-block" aria-label="Keywords">
+        <div class="sc-tabs" role="tablist" id="kwTabs" aria-label="Keyword reports">
+            <button type="button" role="tab" class="sc-tab" id="tab-appear" data-tab="appear" aria-selected="true" aria-controls="kwPanel">Keywords appearing <span class="sc-count" id="cAppear"></span></button>
+            <button type="button" role="tab" class="sc-tab" id="tab-click" data-tab="click" aria-selected="false" aria-controls="kwPanel" tabindex="-1">Keywords clicked <span class="sc-count" id="cClick"></span></button>
+            <button type="button" role="tab" class="sc-tab" id="tab-searches" data-tab="searches" aria-selected="false" aria-controls="kwPanel" tabindex="-1">Searches per keyword <span class="sc-count" id="cSearches"></span></button>
+        </div>
+        <p class="sc-note" id="kwNote"></p>
+        <div class="sc-tools">
+            <label class="sc-search"><span data-icon="search" data-size="16"></span><input type="search" id="kwSearch" placeholder="Search keywords" autocomplete="off" aria-label="Search keywords" /></label>
+            <select id="kwLang" class="an-pill an-mini" aria-label="Language">
+                <option value="all">All languages</option><option value="en">English</option>
+            </select>
+            <select id="kwType" class="an-pill an-mini" aria-label="Brand or not">
+                <option value="all">Brand &amp; non-brand</option><option value="brand">Brand (KAF) only</option><option value="non">Non-brand only</option>
+            </select>
+            <select id="kwGroup" class="an-pill an-mini" aria-label="Category"><option value="all">All categories</option></select>
+            <label class="an-rows">Rows
+                <select id="kwSize" class="an-pill an-mini" aria-label="Rows per page">
+                    <option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option>
+                </select>
+            </label>
+            <button type="button" class="an-pill an-mini" id="kwCsv"><span data-icon="download" data-size="16"></span> Export CSV</button>
+        </div>
+        <div class="an-table-wrap" id="kwPanel" role="tabpanel">
+            <table class="an-table admin-table sc-table" id="kwTable">
+                <thead></thead>
+                <tbody id="kwBody"></tbody>
+            </table>
+        </div>
+        <div class="an-pager">
+            <span id="kwInfo"></span>
+            <span class="an-pager-btns">
+                <button type="button" class="an-pill an-mini" id="kwPrev">Previous</button>
+                <button type="button" class="an-pill an-mini" id="kwNext">Next</button>
+            </span>
+        </div>
+        <p class="sc-fine" id="kwHidden"></p>
+    </section>
+
+    <div class="an-grid sc-2">
+        <section class="an-card">
+            <h2>Quick wins <small>Keywords close to top rankings</small></h2>
+            <div id="scQuick"></div>
+            <p class="sc-fine">Estimated additional clicks if ranking within the top 3 results.</p>
+        </section>
+        <section class="an-card">
+            <h2>Rising &amp; falling keywords <small>Compared with prior period</small></h2>
+            <div id="scMovers"></div>
+        </section>
+    </div>
+
+    <div class="an-grid an-row-3">
+        <section class="an-card"><h2>Keyword rankings <span data-icon="layers"></span></h2><div id="scPos"></div></section>
+        <section class="an-card"><h2>Brand vs other searches <span data-icon="compass"></span></h2><div id="scBrand"></div></section>
+        <section class="an-card"><h2>Search language <span data-icon="languages"></span></h2><div id="scLang"></div></section>
+    </div>
+
+    <section class="an-card sc-block">
+        <h2>Searches by area <small>Grouped by business category</small></h2>
+        <div id="scTreat"></div>
+    </section>
+
+    <section class="an-card sc-block">
+        <h2>Top pages <span data-icon="file"></span></h2>
+        <div class="an-table-wrap">
+            <table class="an-table admin-table sc-table">
+                <thead><tr><th>Page</th><th>Clicks</th><th>Searches</th><th>CTR</th><th>Position</th><th>Top keyword</th></tr></thead>
+                <tbody id="pgBody"></tbody>
+            </table>
+        </div>
+        <div class="an-pager"><span id="pgInfo"></span><span class="an-pager-btns"><button type="button" class="an-pill an-mini" id="pgMore">Show all pages</button></span></div>
+    </section>
+
+    <div class="sc-slice-bar" role="group" aria-label="Order the breakdowns by">
+        <span>Order breakdowns by</span>
+        <button type="button" class="sc-seg" data-slice="clicks" aria-pressed="true">Clicks</button>
+        <button type="button" class="sc-seg" data-slice="impressions" aria-pressed="false">Searches</button>
+    </div>
+    <div class="an-grid an-row-3">
+        <section class="an-card"><h2>Countries <span data-icon="globe"></span></h2><div id="scCountries"></div></section>
+        <section class="an-card"><h2>Devices <span data-icon="monitor"></span></h2><div id="scDevices"></div></section>
+        <section class="an-card"><h2>Search appearance <span data-icon="sparkles"></span></h2><div id="scAppear"></div></section>
+    </div>
+
+    <section class="an-card sc-block">
+        <h2>Indexing &amp; coverage <small id="scCrawled"></small></h2>
+        <div class="sc-tiles" id="scTiles"></div>
+        <div class="an-grid sc-2 sc-index-more">
+            <div><h3 class="sc-h3">Pages not indexed</h3><div id="scReasons"></div></div>
+            <div><h3 class="sc-h3">Sitemap</h3><div id="scSitemap"></div></div>
+        </div>
+    </section>
+
+    <p class="sc-demo-note">
+        <span data-icon="file" data-size="18"></span>
+        <span>This view displays <b>preview demo metrics</b> until Google Search Console OAuth/API credentials are connected for <b>kafproperties.com</b>.</span>
+    </p>
+</div>
+
+@section Scripts
+{
+    <script type="module" src="~/js/admin/search-console.js" asp-append-version="true"></script>
+}

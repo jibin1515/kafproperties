@@ -1,0 +1,127 @@
+@using Kafproperties.Application.DTOs.Social
+@model List<SocialPageVm>
+@{
+    ViewData["Title"] = "Social Preview";
+    var sections = (List<(string Name, int Count, int Custom)>)ViewBag.Sections;
+    var activeSection = (string?)ViewBag.Section;
+    var facebookReady = (bool)ViewBag.FacebookReady;
+    var defaultImage = (string)ViewBag.DefaultImage;
+    var fallbackImage = string.IsNullOrWhiteSpace(defaultImage) ? "/en/assets/images/kaf-logo.png" : "/" + defaultImage.TrimStart('/');
+    var host = $"{Context.Request.Scheme}://{Context.Request.Host.Value}";
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="~/admin/css/analytics.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/admin/css/seo.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/admin/css/social.css" asp-append-version="true" />
+}
+
+<div class="an seo" id="social" data-host="@host" data-fallback-image="@fallbackImage" data-facebook="@(facebookReady ? "1" : "0")">
+    @Html.AntiForgeryToken()
+
+    <div class="admin-card mb-4">
+        <div class="admin-card-header" style="border-bottom: none; padding-bottom: 4px;">
+            <div>
+                <h2 class="admin-card-title">Social Share Previews</h2>
+                <p class="admin-card-subtitle">Customize how links to KAF Properties pages appear across LinkedIn, Facebook, WhatsApp, X, and Telegram.</p>
+            </div>
+        </div>
+
+        <nav class="seo-tabs" aria-label="Page sections">
+            @foreach (var s in sections)
+            {
+                <a asp-area="Admin" asp-action="Index" asp-route-section="@s.Name" class="seo-tab@(s.Name == activeSection ? " is-active" : "")">
+                    @s.Name <span class="seo-count">@s.Count</span>
+                    @if (s.Custom > 0)
+                    {
+                        <span class="seo-count soc-custom" title="Pages with custom share preview">@s.Custom</span>
+                    }
+                </a>
+            }
+        </nav>
+
+        <div class="an-toolbar" style="margin-bottom: 0;">
+            <input id="socSearch" class="seo-search" type="search" placeholder="Search pages..." autocomplete="off" />
+            <label class="an-check">
+                <input type="checkbox" id="socOnlyCustom" style="accent-color: #7c3aed;" /> Show only custom previews
+            </label>
+        </div>
+    </div>
+
+    <div id="socList">
+        @foreach (var p in Model)
+        {
+            var s = p.Saved;
+            var fullUrl = host.TrimEnd('/') + (p.Path.StartsWith('/') ? p.Path : "/" + p.Path);
+
+            <article class="an-card soc-item" id="@p.RowId" data-path="@p.Path" data-custom="@(p.HasCustom ? "1" : "0")"
+                     data-search="@((p.Name + " " + p.Path).ToLowerInvariant())"
+                     data-dt="@p.DefaultTitle" data-dd="@p.DefaultDescription">
+                <header class="seo-item-head">
+                    <div>
+                        <h3 style="font-size: 1.12rem; font-weight: 700; color: #0f172a; margin: 0;">@p.Name</h3>
+                        <p class="seo-urls" style="margin-top: 4px;">
+                            <a href="@p.Path" target="_blank" rel="noopener">@fullUrl</a>
+                        </p>
+                    </div>
+                    <div class="seo-tags">
+                        <span class="an-tag @(p.HasCustom ? "seo-good" : "seo-off")" data-role="state">
+                            @(p.HasCustom ? "Custom" : "Automatic")
+                        </span>
+                    </div>
+                </header>
+
+                <div class="seo-cols soc-single-col">
+                    <div class="seo-col">
+                        <label>
+                            <span>Share Title</span>
+                            <span class="seo-n" data-n="t"></span>
+                        </label>
+                        <input type="text" data-f="t" maxlength="200" value="@s?.Title" placeholder="@p.DefaultTitle" />
+
+                        <label>
+                            <span>Share Description</span>
+                            <span class="seo-n" data-n="d"></span>
+                        </label>
+                        <textarea data-f="d" rows="3" maxlength="500" placeholder="@p.DefaultDescription">@s?.Description</textarea>
+
+                        <label><span>Canonical Share URL</span></label>
+                        <input type="text" dir="ltr" data-f="u" maxlength="500" value="@s?.Url" placeholder="@fullUrl" />
+
+                        <partial name="_SocialUpload" model='new SocialUploadVm(p.Path, "Preview Image", s?.Image, s?.ImageWidth ?? 0, s?.ImageHeight ?? 0)' />
+
+                        <div style="margin-top: 1rem;">
+                            <span style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--an-faint);">Live Share Card Preview</span>
+                            <div class="soc-card">
+                                <div class="soc-card-img" data-role="cardimg"></div>
+                                <div class="soc-card-text">
+                                    <div class="soc-card-domain" data-s="u"></div>
+                                    <div class="soc-card-title" data-s="t"></div>
+                                    <div class="soc-card-desc" data-s="d"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="seo-item-foot">
+                    <span class="seo-msg" data-role="msg" role="status"></span>
+                    <button type="button" class="btn-admin-secondary" style="padding: 7px 14px;" data-act="copy">Copy fresh link</button>
+                    @if (facebookReady)
+                    {
+                        <button type="button" class="btn-admin-secondary" style="padding: 7px 14px;" data-act="facebook">Refresh Facebook</button>
+                    }
+                    <button type="button" class="btn-admin-secondary" style="padding: 7px 14px;" data-act="reset" @(p.HasCustom ? "" : "hidden")>Reset</button>
+                    <button type="button" class="btn-admin-primary" style="padding: 7px 16px;" data-act="save" disabled><i class="ri-save-line"></i> Save</button>
+                </footer>
+            </article>
+        }
+    </div>
+    <p class="an-empty" id="socNone" hidden style="text-align: center; padding: 3rem;">No page matches your search filter.</p>
+</div>
+
+@section Scripts
+{
+    <script src="~/admin/js/social.js" asp-append-version="true"></script>
+}

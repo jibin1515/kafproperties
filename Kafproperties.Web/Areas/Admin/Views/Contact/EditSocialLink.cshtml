@@ -1,0 +1,17 @@
+@model SocialMediaLinkFormModel
+@{ ViewData["Title"] = "Edit Social Link"; }
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div><h2 class="admin-card-title">Edit Social Link: @Model.Name</h2></div>
+        <a asp-area="Admin" asp-action="Index" class="btn-admin-secondary">Back to Contact</a>
+    </div>
+    <form asp-area="Admin" asp-action="EditSocialLink" asp-route-id="@Model.Id" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <partial name="_SocialLinkFormFields" model="Model" />
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a asp-area="Admin" asp-action="Index" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Save Changes</button>
+        </div>
+    </form>
+</div>

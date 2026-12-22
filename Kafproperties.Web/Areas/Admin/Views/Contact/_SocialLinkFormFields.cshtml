@@ -1,0 +1,22 @@
+@model SocialMediaLinkFormModel
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+<input type="hidden" asp-for="DisplayOrder" />
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Name" class="admin-form-label">Platform Name <span class="text-danger">*</span></label>
+        <input asp-for="Name" id="socialPlatformInput" class="admin-input" placeholder="Facebook, Instagram, LinkedIn, X, YouTube" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Url" class="admin-form-label">Profile URL <span class="text-danger">*</span></label>
+        <input asp-for="Url" class="admin-input" placeholder="https://www.instagram.com/..." />
+        <span asp-validation-for="Url" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="IconClass" class="admin-form-label">Icon Class Override (Optional)</label>
+        <input asp-for="IconClass" class="admin-input" placeholder="Auto-detected from platform name if left blank" />
+    </div>
+    <div class="col-md-6 d-flex align-items-end pb-2">
+        <label class="admin-checkbox-label"><input asp-for="IsActive" type="checkbox" /> <span>Active</span></label>
+    </div>
+</div>

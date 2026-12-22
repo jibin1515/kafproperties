@@ -1,0 +1,25 @@
+@model PageSettingFormModel
+@{
+    ViewData["Title"] = "Edit Page";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Edit Page: @Model.PageName</h2>
+            <p class="admin-card-subtitle">Update top header banner, multilingual titles, and search metadata.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Pages" asp-action="Index" class="btn-admin-secondary">Back to Pages</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Pages" asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="IsPermanent" />
+        <partial name="_PageFormFields" model="Model" />
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a asp-area="Admin" asp-controller="Pages" asp-action="Index" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Save Changes</button>
+        </div>
+    </form>
+</div>

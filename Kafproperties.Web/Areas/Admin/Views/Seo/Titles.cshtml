@@ -1,0 +1,367 @@
+@using Kafproperties.Application.DTOs.Seo
+@using Kafproperties.Application.Helpers
+@model List<SeoGroup>
+@{
+    ViewData["Title"] = "Titles & Descriptions";
+    var type = (string)ViewBag.Type;
+    var group = Model.FirstOrDefault(g => g.Type == type) ?? Model.First();
+    var host = SeoDefaults.Host;
+}
+
+@section Styles {
+    <style>
+        .seo-counter { font-size: 0.76rem; padding: 0.25rem 0.65rem; border-radius: 999px; font-weight: 600; }
+        .seo-counter.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .seo-counter.off { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .seo-counter.using { font-style: italic; }
+        .is-hidden { display: none !important; }
+        .seo-card-item { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); margin-bottom: 22px; overflow: hidden; }
+        .seo-card-item:hover { border-color: #7c3aed; }
+        .seo-card-item.is-dirty { border: 1px solid #f59e0b !important; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22); }
+        .seo-card-header { padding: 16px 22px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+        .seo-card-body { padding: 22px; background: #ffffff; }
+        .seo-card-footer { padding: 14px 22px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+        .google-serp-preview { background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); font-family: Arial, sans-serif; padding: 16px; }
+        .google-favicon { width: 26px; height: 26px; object-fit: contain; border-radius: 50%; background: #f1f5f9; padding: 2px; flex-shrink: 0; }
+        .google-preview-title { color: #1a0dab; font-size: 18px; font-weight: 500; line-height: 1.3; margin: 4px 0 6px; word-break: break-word; }
+        .google-preview-desc { color: #4d5156; font-size: 13.5px; line-height: 1.5; word-break: break-word; }
+        .seo-tab-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600; text-decoration: none; border: 1px solid #cbd5e1; transition: all 0.15s ease; }
+        .seo-tab-btn.active { background: linear-gradient(135deg, #8e1c67, #7c3aed); color: #ffffff; border-color: transparent; }
+        .seo-tab-btn:not(.active) { background: #ffffff; color: #334155; }
+        .seo-tab-btn:not(.active):hover { background: #f1f5f9; color: #0f172a; }
+        .seo-badge-count { padding: 2px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+        .seo-badge-count.active { background: rgba(255, 255, 255, 0.25); color: #ffffff; }
+        .seo-badge-count.inactive { background: #e2e8f0; color: #334155; }
+        .seo-badge-warn { background: #f59e0b; color: #ffffff; padding: 2px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+        .seo-msg.ok { color: #059669 !important; }
+        .seo-msg.err { color: #dc2626 !important; }
+    </style>
+}
+
+<div id="seoApp" data-host="@host"
+     data-tmin="@SeoRow.TitleMin" data-tmax="@SeoRow.TitleMax"
+     data-dmin="@SeoRow.DescriptionMin" data-dmax="@SeoRow.DescriptionMax">
+    @Html.AntiForgeryToken()
+
+    <div class="admin-card mb-4">
+        <div class="admin-card-header" style="border-bottom: none; padding-bottom: 4px;">
+            <div>
+                <h2 class="admin-card-title">Titles &amp; Meta Descriptions</h2>
+                <p class="admin-card-subtitle">Optimize search engine title tags and descriptions across all KAF Properties pages and detail records.</p>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            @foreach (var g in Model)
+            {
+                var bad = g.Rows.Count(r => r.Active && r.Status() == "check");
+                var isActive = g.Type == type;
+                <a asp-action="Titles" asp-controller="Seo" asp-area="Admin" asp-route-type="@g.Type"
+                   class="seo-tab-btn @(isActive ? "active" : "")">
+                    <span>@g.Label</span>
+                    <span class="seo-badge-count @(isActive ? "active" : "inactive")">@g.Rows.Count</span>
+                    @if (bad > 0)
+                    {
+                        <span class="seo-badge-warn" title="@bad item@(bad > 1 ? "s" : "") need attention">@bad</span>
+                    }
+                </a>
+            }
+        </div>
+
+        <hr style="border-color: #e2e8f0;" />
+
+        <div class="row g-3 align-items-center">
+            <div class="col-md-7">
+                <input id="seoSearch" class="admin-input" type="search" placeholder="Search @group.Label.ToLower() by title or URL..." autocomplete="off" />
+            </div>
+            <div class="col-md-5">
+                <label class="d-flex align-items-center gap-2" style="cursor: pointer; font-size: 14px; margin: 0; color: #0f172a; font-weight: 600;">
+                    <input type="checkbox" id="seoOnlyBad" style="width: 18px; height: 18px; accent-color: #7c3aed; cursor: pointer;" />
+                    <span>Show only items needing attention</span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    @if (group.Rows.Count == 0)
+    {
+        <div class="admin-card text-center p-5">
+            <p class="mb-0" style="color: #64748b;">No items found in @group.Label.</p>
+        </div>
+    }
+
+    <div id="seoList">
+        @foreach (var r in group.Rows)
+        {
+            var status = r.Status();
+            var rowId = $"row-{r.Type}-{r.Id}";
+            var publicUrl = string.IsNullOrWhiteSpace(r.Path) ? "/" : r.Path;
+            var cleanPathBreadcrumb = publicUrl == "/" ? "home" : publicUrl.TrimStart('/').Replace("/", " › ");
+
+            <div class="seo-card-item" id="@rowId" data-type="@r.Type" data-id="@r.Id" data-status="@status"
+                 data-search="@((r.Name + " " + r.Path).ToLowerInvariant())"
+                 data-path="@publicUrl" data-def-title="@r.DefaultTitle" data-def-desc="@r.DefaultDescription">
+
+                <div class="seo-card-header">
+                    <div>
+                        <h4 style="margin: 0 0 4px; font-size: 16.5px; font-weight: 700; color: #0f172a;">@r.Name</h4>
+                        <a href="@publicUrl" target="_blank" rel="noopener noreferrer" style="color: #6d28d9; font-size: 13.5px; font-weight: 600; text-decoration: none;">
+                            @publicUrl <i class="ri-external-link-line"></i>
+                        </a>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        @if (!r.Active)
+                        {
+                            <span class="status-pill inactive">Inactive</span>
+                        }
+                        <span class="badge" data-role="status" style="padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; @(status == "check" ? "background: #fef3c7; color: #92400e; border: 1px solid #fde68a;" : status == "good" ? "background: #dcfce7; color: #166534; border: 1px solid #86efac;" : "background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;")">
+                            @(status == "check" ? "Needs Attention" : status == "good" ? "Good" : "Built-in text")
+                        </span>
+                    </div>
+                </div>
+
+                <div class="seo-card-body">
+                    <div class="row g-4">
+                        <div class="col-lg-7">
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label class="admin-label mb-0">Title Tag</label>
+                                    <span class="badge seo-counter" data-n="t"></span>
+                                </div>
+                                <input type="text" class="admin-input" data-f="t" maxlength="200" value="@r.Title" placeholder="@r.DefaultTitle" autocomplete="off" />
+                                <small style="color: #64748b; font-size: 12px; display: block; margin-top: 4px;">Recommended: 20–60 characters.</small>
+                            </div>
+
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label class="admin-label mb-0">Meta Description</label>
+                                    <span class="badge seo-counter" data-n="d"></span>
+                                </div>
+                                <textarea class="admin-textarea" data-f="d" rows="3" maxlength="400" placeholder="@r.DefaultDescription">@r.Description</textarea>
+                                <small style="color: #64748b; font-size: 12px; display: block; margin-top: 4px;">Recommended: 70–160 characters.</small>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-5">
+                            <label class="admin-label text-uppercase mb-2" style="font-size: 11.5px; color: #475569; letter-spacing: 0.05em;">
+                                <i class="ri-eye-line me-1"></i> Live Google Search Preview
+                            </label>
+                            <div class="google-serp-preview">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <img src="~/en/assets/images/favicon.png" width="26" height="26" class="google-favicon" alt="KAF Properties" />
+                                    <div class="text-truncate" style="font-size: 13px; color: #202124;">
+                                        @host › @cleanPathBreadcrumb
+                                    </div>
+                                </div>
+                                <div class="google-preview-title" data-s="t"></div>
+                                <div class="google-preview-desc" data-s="d"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="seo-issues-box mt-3" data-role="issues-box" style="@(r.Issues().Count > 0 ? "" : "display:none;")">
+                        <div style="background: #fef3c7; border: 1px solid #fde68a; border-left: 4px solid #d97706; border-radius: 8px; padding: 10px 14px; color: #78350f;">
+                            <div style="font-weight: 700; font-size: 13px; margin-bottom: 4px;">Recommendations:</div>
+                            <ul style="margin: 0; padding-left: 18px; font-size: 12.5px;" data-role="issues">
+                                @foreach (var issue in r.Issues())
+                                {
+                                    <li>@issue</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="seo-card-footer">
+                    <div>
+                        <span class="seo-msg small fw-bold" data-role="msg" role="status"></span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn-admin-secondary" style="padding: 7px 14px;" data-act="reset">
+                            Use built-in default
+                        </button>
+                        <button type="button" class="btn-admin-primary" style="padding: 7px 16px;" data-act="save" disabled>
+                            <i class="ri-save-line"></i> Save Changes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="admin-card text-center p-5" id="seoNone" hidden>
+        <p class="mb-0" style="color: #64748b;">No pages match your search filter.</p>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            "use strict";
+            var root = document.getElementById("seoApp");
+            if (!root) return;
+            var T = { min: +(root.dataset.tmin || 20), max: +(root.dataset.tmax || 60) };
+            var D = { min: +(root.dataset.dmin || 70), max: +(root.dataset.dmax || 160) };
+            var token = (root.querySelector('input[name="__RequestVerificationToken"]') || {}).value || "";
+            var STATUS_TEXT = { good: "Good", check: "Needs Attention", "default": "Built-in text" };
+            function clean(s) { return (s || "").replace(/\s+/g, " ").trim(); }
+
+            function Item(el) {
+                this.el = el;
+                this.titleInput = el.querySelector('[data-f="t"]');
+                this.descInput = el.querySelector('[data-f="d"]');
+                this.initialTitle = this.titleInput ? this.titleInput.value : "";
+                this.initialDesc = this.descInput ? this.descInput.value : "";
+                this.saveBtn = el.querySelector('[data-act="save"]');
+                this.resetBtn = el.querySelector('[data-act="reset"]');
+                this.msg = el.querySelector('[data-role="msg"]');
+                var self = this;
+                if (this.titleInput) this.titleInput.addEventListener("input", function () { self.refresh(); });
+                if (this.descInput) this.descInput.addEventListener("input", function () { self.refresh(); });
+                if (this.saveBtn) this.saveBtn.addEventListener("click", function () { self.save(); });
+                if (this.resetBtn) {
+                    this.resetBtn.addEventListener("click", function () {
+                        if (self.titleInput) self.titleInput.value = "";
+                        if (self.descInput) self.descInput.value = "";
+                        self.refresh();
+                    });
+                }
+                this.refresh();
+            }
+
+            Item.prototype.effectiveTitle = function () { return clean(this.titleInput ? this.titleInput.value : "") || (this.el.dataset.defTitle || ""); };
+            Item.prototype.effectiveDesc = function () { return clean(this.descInput ? this.descInput.value : "") || (this.el.dataset.defDesc || ""); };
+            Item.prototype.dirty = function () {
+                return (this.titleInput ? this.titleInput.value : "") !== this.initialTitle
+                    || (this.descInput ? this.descInput.value : "") !== this.initialDesc;
+            };
+
+            Item.prototype.refresh = function () {
+                var ownTitle = clean(this.titleInput ? this.titleInput.value : "");
+                var effTitle = this.effectiveTitle();
+                var nTitle = this.el.querySelector('[data-n="t"]');
+                var okTitle = effTitle.length >= T.min && effTitle.length <= T.max;
+                if (nTitle) {
+                    nTitle.textContent = (ownTitle ? "" : "Default: ") + effTitle.length + " / " + T.max;
+                    nTitle.className = "badge seo-counter " + (okTitle ? "ok" : "off") + (ownTitle ? "" : " using");
+                }
+                var sTitle = this.el.querySelector('[data-s="t"]');
+                if (sTitle) sTitle.textContent = effTitle || "Page Title Preview";
+
+                var ownDesc = clean(this.descInput ? this.descInput.value : "");
+                var effDesc = this.effectiveDesc();
+                var nDesc = this.el.querySelector('[data-n="d"]');
+                var okDesc = effDesc.length >= D.min && effDesc.length <= D.max;
+                if (nDesc) {
+                    nDesc.textContent = (ownDesc ? "" : "Default: ") + effDesc.length + " / " + D.max;
+                    nDesc.className = "badge seo-counter " + (okDesc ? "ok" : "off") + (ownDesc ? "" : " using");
+                }
+                var sDesc = this.el.querySelector('[data-s="d"]');
+                if (sDesc) sDesc.textContent = effDesc || "Meta description preview in Google search results.";
+
+                this.showIssues(this.issues());
+                var isDirty = this.dirty();
+                if (this.saveBtn) this.saveBtn.disabled = !isDirty;
+                this.el.classList.toggle("is-dirty", isDirty);
+                if (isDirty) this.say("Unsaved changes.", "");
+            };
+
+            Item.prototype.issues = function () {
+                var list = [];
+                var tLen = this.effectiveTitle().length;
+                if (tLen === 0) list.push("Title is empty.");
+                else if (tLen > T.max) list.push("Title is too long (" + tLen + " of " + T.max + " chars).");
+                else if (tLen < T.min) list.push("Title is short (" + tLen + " chars; recommended: " + T.min + "–" + T.max + ").");
+                var dLen = this.effectiveDesc().length;
+                if (dLen === 0) list.push("Description is empty.");
+                else if (dLen > D.max) list.push("Description is too long (" + dLen + " of " + D.max + " chars).");
+                else if (dLen < D.min) list.push("Description is short (" + dLen + " chars; recommended: " + D.min + "–" + D.max + ").");
+                return list;
+            };
+
+            Item.prototype.showIssues = function (list) {
+                var ul = this.el.querySelector('[data-role="issues"]');
+                var box = this.el.querySelector('[data-role="issues-box"]');
+                if (!ul) return;
+                ul.textContent = "";
+                if (list.length === 0) { if (box) box.style.display = "none"; return; }
+                if (box) box.style.display = "";
+                list.forEach(function (text) {
+                    var li = document.createElement("li");
+                    li.textContent = text;
+                    ul.appendChild(li);
+                });
+            };
+
+            Item.prototype.setStatus = function (status) {
+                this.el.dataset.status = status;
+                var tag = this.el.querySelector('[data-role="status"]');
+                if (tag) {
+                    tag.textContent = STATUS_TEXT[status] || status;
+                    if (status === "check") { tag.style.background = "#fef3c7"; tag.style.color = "#92400e"; tag.style.border = "1px solid #fde68a"; }
+                    else if (status === "good") { tag.style.background = "#dcfce7"; tag.style.color = "#166534"; tag.style.border = "1px solid #86efac"; }
+                    else { tag.style.background = "#f1f5f9"; tag.style.color = "#334155"; tag.style.border = "1px solid #cbd5e1"; }
+                }
+                applyFilters();
+            };
+
+            Item.prototype.say = function (text, kind) {
+                if (!this.msg) return;
+                this.msg.textContent = text;
+                this.msg.className = "seo-msg small fw-bold" + (kind ? " " + kind : "");
+            };
+
+            Item.prototype.save = function () {
+                var self = this;
+                if (this.saveBtn) this.saveBtn.disabled = true;
+                this.say("Saving...", "");
+                fetch("/admin/seo/save", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "RequestVerificationToken": token },
+                    body: JSON.stringify({
+                        type: this.el.dataset.type,
+                        id: +this.el.dataset.id,
+                        title: this.titleInput ? this.titleInput.value : null,
+                        description: this.descInput ? this.descInput.value : null
+                    })
+                }).then(function (r) {
+                    if (!r.ok) throw new Error(r.status === 404 ? "This item no longer exists." : "Server error (" + r.status + ").");
+                    return r.json();
+                }).then(function (res) {
+                    self.initialTitle = self.titleInput ? self.titleInput.value : "";
+                    self.initialDesc = self.descInput ? self.descInput.value : "";
+                    self.el.classList.remove("is-dirty");
+                    if (self.saveBtn) self.saveBtn.disabled = true;
+                    self.showIssues(res.issues || []);
+                    self.setStatus(res.status);
+                    self.say("Saved successfully.", "ok");
+                }).catch(function (e) {
+                    if (self.saveBtn) self.saveBtn.disabled = false;
+                    self.say(e.message || "Could not save. Please try again.", "err");
+                });
+            };
+
+            var items = Array.prototype.map.call(root.querySelectorAll(".seo-card-item"), function (el) { return new Item(el); });
+            var searchInput = document.getElementById("seoSearch");
+            var onlyBadCheck = document.getElementById("seoOnlyBad");
+            var noneEl = document.getElementById("seoNone");
+
+            function applyFilters() {
+                var q = clean(searchInput ? searchInput.value : "").toLowerCase();
+                var badOnly = onlyBadCheck && onlyBadCheck.checked;
+                var visibleCount = 0;
+                items.forEach(function (item) {
+                    var matchesQuery = !q || (item.el.dataset.search || "").indexOf(q) !== -1;
+                    var matchesStatus = !badOnly || item.el.dataset.status === "check";
+                    var shouldShow = matchesQuery && matchesStatus;
+                    item.el.classList.toggle("is-hidden", !shouldShow);
+                    if (shouldShow) visibleCount++;
+                });
+                if (noneEl) noneEl.hidden = visibleCount !== 0 || items.length === 0;
+            }
+
+            if (searchInput) searchInput.addEventListener("input", applyFilters);
+            if (onlyBadCheck) onlyBadCheck.addEventListener("change", applyFilters);
+        })();
+    </script>
+}

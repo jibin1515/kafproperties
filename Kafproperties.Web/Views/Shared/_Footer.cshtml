@@ -1,0 +1,18 @@
+@inject Kafproperties.Application.Services.IContactService ContactService
+@{
+    var isArabic = (bool)(ViewData["IsArabic"] ?? false);
+    var contact = await ContactService.GetSiteSettingsAsync();
+    var copyright = isArabic
+        ? (!string.IsNullOrWhiteSpace(contact?.CopyrightTextAr) ? contact!.CopyrightTextAr : "جميع الحقوق محفوظة 2026 كاف العقارية.")
+        : (!string.IsNullOrWhiteSpace(contact?.CopyrightText) ? contact!.CopyrightText : "Copyright 2026 Kaf Properties. All Rights Reserved.");
+}
+
+<footer class="footer-center-logo bg-light-gray padding-two-tb sm-padding-30px-tb">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-12 col-md-12 text-small text-center alt-font sm-margin-15px-bottom">
+                @copyright
+            </div>
+        </div>
+    </div>
+</footer>

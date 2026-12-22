@@ -1,0 +1,19 @@
+@model ServiceFeatureFormModel
+@{
+    var service = (Service)ViewBag.Service;
+    ViewData["Title"] = $"Add Feature - {service.Title}";
+}
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div><h2 class="admin-card-title">Add Feature to @service.Title</h2></div>
+        <a asp-area="Admin" asp-action="Features" asp-route-id="@Model.ServiceId" class="btn-admin-secondary">Back to Features</a>
+    </div>
+    <form asp-area="Admin" asp-action="CreateFeature" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <partial name="_FeatureFormFields" model="Model" />
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a asp-area="Admin" asp-action="Features" asp-route-id="@Model.ServiceId" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Create Feature</button>
+        </div>
+    </form>
+</div>

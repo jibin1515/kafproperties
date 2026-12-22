@@ -1,0 +1,54 @@
+@model AdminLoginViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In - KAF Properties Admin</title>
+    <link rel="shortcut icon" href="~/en/assets/images/favicon.png" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/admin/css/admin.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+    <div class="admin-login-wrapper">
+        <div class="admin-login-card">
+            <div class="text-center mb-4">
+                <img src="~/en/assets/images/kaf-logo.png" alt="KAF Properties" style="height: 52px;" class="admin-brand-logo-white mb-3" />
+                <h1 class="h4 fw-bold text-white mb-1">KAF Properties CMS</h1>
+                <p class="small text-secondary mb-0">Sign in to manage website content and SEO</p>
+            </div>
+
+            <form asp-area="Admin" asp-controller="Account" asp-action="Login" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ReturnUrl" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label text-light small fw-semibold">Email Address</label>
+                    <input asp-for="Email" class="admin-input" placeholder="admin@kafproperties.com" autofocus />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label text-light small fw-semibold">Password</label>
+                    <input asp-for="Password" class="admin-input" placeholder="Enter your password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4 form-check">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label text-light small">Remember me on this device</label>
+                </div>
+
+                <button type="submit" class="btn-admin-primary w-100 justify-content-center py-2">
+                    Sign In
+                </button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

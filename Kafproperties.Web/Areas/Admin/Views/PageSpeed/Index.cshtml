@@ -1,0 +1,77 @@
+@{
+    ViewData["Title"] = "PageSpeed Test";
+    var siteUrl = (string?)ViewBag.SiteUrl ?? "https://kafproperties.com";
+    var host = Uri.TryCreate(siteUrl, UriKind.Absolute, out var siteUri) ? siteUri.Host : "kafproperties.com";
+    var hasKey = (bool?)ViewBag.HasApiKey ?? false;
+    var pages = (List<(string Path, string Name)>?)ViewBag.Pages
+        ?? StandardPages.Definitions.Select(d => (StandardPages.GetPublicUrl(d.Slug), d.Name)).ToList();
+}
+
+@section Styles
+{
+    <partial name="_ModuleMap" />
+    <link rel="stylesheet" href="~/admin/css/analytics.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/admin/css/pagespeed.css" asp-append-version="true" />
+}
+
+<div class="an ps" id="an" data-site="@siteUrl">
+    <div class="an-head">
+        <p class="an-sub">Google PageSpeed Insights (Lighthouse) for <b>@host</b>: performance, accessibility, best practices, and SEO.</p>
+    </div>
+    <div id="anBanner" class="an-banner" hidden role="status"></div>
+
+    @if (!hasKey)
+    {
+        <div class="an-banner warn ps-setup" role="note" style="margin-bottom: 1.25rem;">
+            <b>Google API key recommended.</b> Without an API key, Google's shared public quota may return rate-limit errors.
+            Add a Google Cloud API key with <i>PageSpeed Insights API</i> enabled under <code>PageSpeed:ApiKey</code> in <code>appsettings.json</code>.
+        </div>
+    }
+
+    <section class="an-card ps-form" aria-label="Choose page to test">
+        <div class="ps-field-row">
+            <label for="psPage">Page to test</label>
+            <select id="psPage" class="an-pill">
+                @foreach (var (path, name) in pages)
+                {
+                    <option value="@path">@name (@path)</option>
+                }
+                <option value="__custom">Custom path or URL...</option>
+            </select>
+        </div>
+        <div class="ps-field-row ps-grow">
+            <label for="psCustom">Path or URL</label>
+            <input id="psCustom" class="ps-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" hidden
+                   placeholder="/properties/property-slug or https://@host/services" />
+        </div>
+        <button type="button" id="psRun" class="btn-admin-primary"><span data-icon="play" data-size="16"></span> Run Test</button>
+        <p class="an-sub ps-target">Tests <b id="psTarget">@siteUrl</b> on mobile and desktop.</p>
+    </section>
+
+    <div id="psResults" hidden>
+        <section class="an-card ps-bar">
+            <div class="ps-bar-info">
+                <b id="psUrl" class="ps-url"></b>
+                <span id="psMeta" class="an-sub"></span>
+            </div>
+            <div class="ps-actions">
+                <button type="button" id="psAgain" class="btn-admin-secondary"><span data-icon="refresh" data-size="16"></span> Run again</button>
+                <button type="button" id="psCsv" class="btn-admin-secondary" disabled><span data-icon="download" data-size="16"></span> Export CSV</button>
+                <button type="button" id="psJson" class="btn-admin-secondary" disabled><span data-icon="download" data-size="16"></span> Export JSON</button>
+                <button type="button" id="psPrint" class="btn-admin-secondary" disabled><span data-icon="printer" data-size="16"></span> Print / PDF</button>
+            </div>
+        </section>
+
+        <div class="ps-tabs" role="tablist" id="tabs" aria-label="Device">
+            <button type="button" role="tab" id="tab-mobile" aria-controls="panel-mobile" aria-selected="true" class="ps-tab"><span data-icon="smartphone" data-size="18"></span> Mobile <span class="ps-tab-score"></span></button>
+            <button type="button" role="tab" id="tab-desktop" aria-controls="panel-desktop" aria-selected="false" class="ps-tab"><span data-icon="monitor" data-size="18"></span> Desktop <span class="ps-tab-score"></span></button>
+        </div>
+        <div id="panel-mobile" class="ps-panel" role="tabpanel" aria-labelledby="tab-mobile"></div>
+        <div id="panel-desktop" class="ps-panel" role="tabpanel" aria-labelledby="tab-desktop" hidden></div>
+    </div>
+</div>
+
+@section Scripts
+{
+    <script type="module" src="~/js/admin/pagespeed.js" asp-append-version="true"></script>
+}

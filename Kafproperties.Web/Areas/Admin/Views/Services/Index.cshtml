@@ -1,0 +1,87 @@
+@model ServiceAdminIndexDto
+@{
+    ViewData["Title"] = "Services Management";
+}
+
+<div class="admin-card">
+    @Html.AntiForgeryToken()
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Services Catalog</h2>
+            <p class="admin-card-subtitle">Manage all services, overview text, detail features, and display order. Drag rows to swap display order.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Services" asp-action="Create" class="btn-admin-primary">+ Add Service</a>
+    </div>
+
+    @if (Model.Services.Count == 0)
+    {
+        <div class="admin-empty-state">No services created yet. Click <strong>+ Add Service</strong> to add your first service.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 48px;"></th>
+                        <th style="width: 72px;">Order</th>
+                        <th>Card Image</th>
+                        <th>Title (EN)</th>
+                        <th>Title (AR)</th>
+                        <th>URL Slug</th>
+                        <th>Features</th>
+                        <th>Status</th>
+                        <th>Options</th>
+                    </tr>
+                </thead>
+                <tbody id="servicesTableBody">
+                    @foreach (var item in Model.Services)
+                    {
+                        <tr data-id="@item.Id">
+                            <td class="drag-handle-cell" title="Drag to reorder">
+                                <span class="drag-handle-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="9" cy="6" r="1.75"></circle><circle cx="15" cy="6" r="1.75"></circle>
+                                        <circle cx="9" cy="12" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle>
+                                        <circle cx="9" cy="18" r="1.75"></circle><circle cx="15" cy="18" r="1.75"></circle>
+                                    </svg>
+                                </span>
+                            </td>
+                            <td><span class="order-badge">@item.DisplayOrder</span></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.CardImagePath))
+                                {
+                                    <img src="@item.CardImagePath" alt="@item.CardImageAltText" class="table-thumb" />
+                                }
+                                else
+                                {
+                                    <span class="text-secondary small">No image</span>
+                                }
+                            </td>
+                            <td>@item.Title</td>
+                            <td class="dir-rtl">@item.TitleAr</td>
+                            <td><code>/services/@item.PageUrl</code></td>
+                            <td>
+                                <a asp-area="Admin" asp-action="Features" asp-route-id="@item.Id" class="btn-admin-secondary" style="padding: 4px 10px; font-size: 12px;">
+                                    Features (@item.Features.Count)
+                                </a>
+                            </td>
+                            <td><span class="status-pill @(item.IsActive ? "active" : "inactive")">@(item.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="table-actions-cell">
+                                <partial name="_TableRowActions" model='new TableRowActionsModel { Id = item.Id, EditAction = "Edit", DeleteAction = "Delete" }' />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            initSwapSortableTable("#servicesTableBody", "/Admin/Services/UpdateOrders");
+        });
+    </script>
+}

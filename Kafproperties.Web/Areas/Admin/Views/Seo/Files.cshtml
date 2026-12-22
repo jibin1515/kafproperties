@@ -1,0 +1,62 @@
+@{
+    ViewData["Title"] = "Robots & AI files";
+    var robots = (string)ViewBag.Robots;
+    var isDefault = (bool)ViewBag.RobotsIsDefault;
+    var shortAuto = (bool)ViewBag.LlmsShortIsAuto;
+    var fullAuto = (bool)ViewBag.LlmsFullIsAuto;
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="~/admin/css/analytics.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/admin/css/seo.css" asp-append-version="true" />
+}
+
+<div class="an seo">
+    <section class="an-card" style="margin-bottom: 1.25rem;">
+        <h2>robots.txt @if (isDefault) { <small>automatic</small> } else { <small>custom</small> }</h2>
+        <form asp-area="Admin" method="post" asp-action="Robots" class="seo-form">
+            @Html.AntiForgeryToken()
+            <div class="seo-field">
+                <textarea name="robots" rows="14" class="seo-mono" spellcheck="false" aria-label="robots.txt">@robots</textarea>
+            </div>
+            <div class="seo-actions">
+                <button type="submit" class="btn-admin-primary"><i class="ri-save-line"></i> Save</button>
+                <button type="submit" name="reset" value="true" class="btn-admin-secondary">Reset to default</button>
+                <a class="btn-admin-secondary" href="/robots.txt" target="_blank" rel="noopener"><i class="ri-external-link-line"></i> Open robots.txt</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="an-card" style="margin-bottom: 1.25rem;">
+        <h2>llms.txt @if (shortAuto) { <small>automatic</small> } else { <small>custom</small> }</h2>
+        <form asp-area="Admin" method="post" asp-action="Llms" class="seo-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="which" value="short" />
+            <div class="seo-field">
+                <textarea name="text" rows="16" class="seo-mono" spellcheck="false" aria-label="llms.txt">@ViewBag.LlmsShort</textarea>
+            </div>
+            <div class="seo-actions">
+                <button type="submit" class="btn-admin-primary"><i class="ri-save-line"></i> Save</button>
+                <button type="submit" name="reset" value="true" class="btn-admin-secondary">Reset to automatic</button>
+                <a class="btn-admin-secondary" href="/llms.txt" target="_blank" rel="noopener"><i class="ri-external-link-line"></i> Open llms.txt</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="an-card">
+        <h2>llms-full.txt @if (fullAuto) { <small>automatic</small> } else { <small>custom</small> }</h2>
+        <form asp-area="Admin" method="post" asp-action="Llms" class="seo-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="which" value="full" />
+            <div class="seo-field">
+                <textarea name="text" rows="20" class="seo-mono" spellcheck="false" aria-label="llms-full.txt">@ViewBag.LlmsFull</textarea>
+            </div>
+            <div class="seo-actions">
+                <button type="submit" class="btn-admin-primary"><i class="ri-save-line"></i> Save</button>
+                <button type="submit" name="reset" value="true" class="btn-admin-secondary">Reset to automatic</button>
+                <a class="btn-admin-secondary" href="/llms-full.txt" target="_blank" rel="noopener"><i class="ri-external-link-line"></i> Open llms-full.txt</a>
+            </div>
+        </form>
+    </section>
+</div>

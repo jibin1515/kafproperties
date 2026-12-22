@@ -1,0 +1,191 @@
+@model AboutAdminDto
+@{
+    ViewData["Title"] = "Vision, Mission & Values";
+    var visionActive = Model.VisionMission?.IsActive ?? true;
+}
+
+<div class="admin-quick-nav">
+    <a href="#sec-vision" class="admin-quick-chip">1. Vision, Mission &amp; Values Header</a>
+    <a href="#sec-values" class="admin-quick-chip">2. Core Values Items</a>
+</div>
+
+@Html.AntiForgeryToken()
+
+<!-- 1. VISION & MISSION -->
+<section id="sec-vision" class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">1. Vision, Mission &amp; Values</h2>
+            <p class="admin-card-subtitle">Manage Vision, Mission, and Values headings, descriptions, and images for the Vision Mission Values page.</p>
+        </div>
+        <span class="status-pill @(visionActive ? "active" : "inactive")">@(visionActive ? "Active" : "Hidden")</span>
+    </div>
+
+    <form asp-area="Admin" asp-controller="About" asp-action="SaveVisionMission" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="admin-form-label">Vision Title <span class="lang-tag en">EN</span></label>
+                <input type="text" name="VisionTitle" class="admin-input" value="@Model.VisionMission?.VisionTitle" placeholder="Our Vision" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Vision Title <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="VisionTitleAr" class="admin-input dir-rtl" value="@Model.VisionMission?.VisionTitleAr" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Vision Description <span class="lang-tag en">EN</span></label>
+                <textarea name="VisionDescription" class="admin-textarea" data-clean-rte="true">@Model.VisionMission?.VisionDescription</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Vision Description <span class="lang-tag ar">AR</span></label>
+                <textarea name="VisionDescriptionAr" class="admin-textarea dir-rtl" data-clean-rte="true">@Model.VisionMission?.VisionDescriptionAr</textarea>
+            </div>
+
+            <div class="col-md-6">
+                <label class="admin-form-label">Mission Title <span class="lang-tag en">EN</span></label>
+                <input type="text" name="MissionTitle" class="admin-input" value="@Model.VisionMission?.MissionTitle" placeholder="Our Mission" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Mission Title <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="MissionTitleAr" class="admin-input dir-rtl" value="@Model.VisionMission?.MissionTitleAr" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Mission Description <span class="lang-tag en">EN</span></label>
+                <textarea name="MissionDescription" class="admin-textarea" data-clean-rte="true">@Model.VisionMission?.MissionDescription</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Mission Description <span class="lang-tag ar">AR</span></label>
+                <textarea name="MissionDescriptionAr" class="admin-textarea dir-rtl" data-clean-rte="true">@Model.VisionMission?.MissionDescriptionAr</textarea>
+            </div>
+
+            <div class="col-md-6">
+                <label class="admin-form-label">Core Values Heading <span class="lang-tag en">EN</span></label>
+                <input type="text" name="ValuesTitle" class="admin-input" value="@Model.VisionMission?.ValuesTitle" placeholder="Our Core Values" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Core Values Heading <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="ValuesTitleAr" class="admin-input dir-rtl" value="@Model.VisionMission?.ValuesTitleAr" />
+            </div>
+
+            <div class="col-md-4">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "Vision Image",
+                    FileInputName = "VisionImageFile",
+                    FileInputId = "vmVisFile",
+                    PreviewContainerId = "vmVisPreviewBox",
+                    PreviewImgId = "vmVisPreviewImg",
+                    RemoveButtonId = "vmVisRemoveBtn",
+                    RemoveInputName = "RemoveVisionImage",
+                    RemoveInputId = "vmVisRemoveInput",
+                    ExistingPath = Model.VisionMission?.VisionImagePath
+                }' />
+                <label class="admin-form-label">Vision Alt Text</label>
+                <input type="text" name="VisionImageAltText" class="admin-input" value="@Model.VisionMission?.VisionImageAltText" />
+            </div>
+            <div class="col-md-4">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "Mission Image",
+                    FileInputName = "MissionImageFile",
+                    FileInputId = "vmMisFile",
+                    PreviewContainerId = "vmMisPreviewBox",
+                    PreviewImgId = "vmMisPreviewImg",
+                    RemoveButtonId = "vmMisRemoveBtn",
+                    RemoveInputName = "RemoveMissionImage",
+                    RemoveInputId = "vmMisRemoveInput",
+                    ExistingPath = Model.VisionMission?.MissionImagePath
+                }' />
+                <label class="admin-form-label">Mission Alt Text</label>
+                <input type="text" name="MissionImageAltText" class="admin-input" value="@Model.VisionMission?.MissionImageAltText" />
+            </div>
+            <div class="col-md-4">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "Values Image",
+                    FileInputName = "ValuesImageFile",
+                    FileInputId = "vmValFile",
+                    PreviewContainerId = "vmValPreviewBox",
+                    PreviewImgId = "vmValPreviewImg",
+                    RemoveButtonId = "vmValRemoveBtn",
+                    RemoveInputName = "RemoveValuesImage",
+                    RemoveInputId = "vmValRemoveInput",
+                    ExistingPath = Model.VisionMission?.ValuesImagePath
+                }' />
+                <label class="admin-form-label">Values Alt Text</label>
+                <input type="text" name="ValuesImageAltText" class="admin-input" value="@Model.VisionMission?.ValuesImageAltText" />
+            </div>
+
+            <div class="col-12">
+                <label class="admin-checkbox-label">
+                    <input type="checkbox" name="IsActive" value="true" @(visionActive ? "checked" : "") />
+                    <span>Show Vision &amp; Mission Section</span>
+                </label>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end mt-3">
+            <button type="submit" class="btn-admin-primary">Save Vision, Mission &amp; Values</button>
+        </div>
+    </form>
+</section>
+
+<!-- 2. CORE VALUES -->
+<section id="sec-values" class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">2. Core Values Items</h2>
+            <p class="admin-card-subtitle">Manage corporate value cards. Drag rows to swap display order.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="About" asp-action="CreateCoreValue" class="btn-admin-primary">+ Add Core Value</a>
+    </div>
+
+    @if (Model.CoreValues.Count == 0)
+    {
+        <div class="admin-empty-state">No core values created yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 48px;"></th>
+                        <th style="width: 72px;">Order</th>
+                        <th>Title (EN)</th>
+                        <th>Title (AR)</th>
+                        <th>Status</th>
+                        <th>Options</th>
+                    </tr>
+                </thead>
+                <tbody id="coreValuesTableBody">
+                    @foreach (var item in Model.CoreValues)
+                    {
+                        <tr data-id="@item.Id">
+                            <td class="drag-handle-cell" title="Drag to swap">
+                                <span class="drag-handle-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="9" cy="6" r="1.75"></circle><circle cx="15" cy="6" r="1.75"></circle>
+                                        <circle cx="9" cy="12" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle>
+                                        <circle cx="9" cy="18" r="1.75"></circle><circle cx="15" cy="18" r="1.75"></circle>
+                                    </svg>
+                                </span>
+                            </td>
+                            <td><span class="order-badge">@item.DisplayOrder</span></td>
+                            <td>@item.Title</td>
+                            <td class="dir-rtl">@item.TitleAr</td>
+                            <td><span class="status-pill @(item.IsActive ? "active" : "inactive")">@(item.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="table-actions-cell">
+                                <partial name="_TableRowActions" model='new TableRowActionsModel { Id = item.Id, EditAction = "EditCoreValue", DeleteAction = "DeleteCoreValue" }' />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            initSwapSortableTable("#coreValuesTableBody", "/Admin/About/UpdateCoreValueOrders");
+        });
+    </script>
+}

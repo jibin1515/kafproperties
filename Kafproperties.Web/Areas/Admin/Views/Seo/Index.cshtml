@@ -1,0 +1,85 @@
+@using Kafproperties.Application.DTOs.Seo
+@model List<SeoGroup>
+@{
+    ViewData["Title"] = "SEO Overview";
+    var all = Model.SelectMany(g => g.Rows).Where(r => r.Active).ToList();
+    var needAttention = all.Where(r => r.Status() == "check").ToList();
+    var saved = all.Count(r => !r.UsesOnlyDefaults);
+    var defaults = all.Count(r => r.UsesOnlyDefaults);
+    var checklist = ((IEnumerable<(string Label, bool Done, string Action)>)ViewBag.Checklist)
+        .Select(c => c.Action == "Titles" ? (Label: c.Label, Done: needAttention.Count == 0, Action: c.Action) : c).ToList();
+    Microsoft.AspNetCore.Html.IHtmlContent Svg(string d) => Html.Raw($"<svg class=\"an-ic\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">{d}</svg>");
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="~/admin/css/analytics.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/admin/css/seo.css" asp-append-version="true" />
+}
+
+<div class="an seo">
+    <div class="an-grid an-stats">
+        <section class="an-card an-stat"><span class="an-stat-ic tone-navy">@Svg("<path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z\"/><path d=\"M14 3v6h6\"/>")</span><div><div class="an-stat-n">@all.Count</div><div class="an-stat-l">Pages</div></div></section>
+        <section class="an-card an-stat"><span class="an-stat-ic tone-green">@Svg("<path d=\"M20 6 9 17l-5-5\"/>")</span><div><div class="an-stat-n">@saved</div><div class="an-stat-l">Custom text</div></div></section>
+        <section class="an-card an-stat"><span class="an-stat-ic tone-blue">@Svg("<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z\"/>")</span><div><div class="an-stat-n">@defaults</div><div class="an-stat-l">Built-in defaults</div></div></section>
+        <section class="an-card an-stat"><span class="an-stat-ic @(needAttention.Count > 0 ? "tone-orange" : "tone-green")">@Svg("<path d=\"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>")</span><div><div class="an-stat-n">@needAttention.Count</div><div class="an-stat-l">Need attention</div></div></section>
+    </div>
+
+    <div class="an-grid an-row-2">
+        <section class="an-card">
+            <h2>By kind of page</h2>
+            <div class="an-table-wrap">
+                <table class="an-table admin-table seo-table">
+                    <thead><tr><th>Kind</th><th>Pages</th><th>Custom text</th><th>Built-in</th><th>Attention</th><th>Options</th></tr></thead>
+                    <tbody>
+                    @foreach (var g in Model)
+                    {
+                        var rows = g.Rows.Where(r => r.Active).ToList();
+                        var bad = rows.Count(r => r.Status() == "check");
+                        <tr>
+                            <td><b>@g.Label</b></td>
+                            <td>@rows.Count</td>
+                            <td>@rows.Count(r => !r.UsesOnlyDefaults)</td>
+                            <td>@rows.Count(r => r.UsesOnlyDefaults)</td>
+                            <td>@if (bad > 0) { <span class="an-tag seo-check">@bad</span> } else { <span class="an-tag seo-good">0</span> }</td>
+                            <td><a asp-area="Admin" class="btn-admin-secondary" style="padding: 6px 14px;" asp-action="Titles" asp-route-type="@g.Type">Edit</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="an-card">
+            <h2>Setup Checklist</h2>
+            <ul class="seo-check-list">
+                @foreach (var c in checklist)
+                {
+                    <li class="@(c.Done ? "is-done" : "")"><a asp-area="Admin" asp-action="@c.Action"><span class="seo-tick">@(c.Done ? "✓" : "")</span>@c.Label</a></li>
+                }
+            </ul>
+        </section>
+    </div>
+
+    @if (needAttention.Count > 0)
+    {
+        <section class="an-card">
+            <h2>Needs attention <small>@needAttention.Count</small></h2>
+            <ul class="seo-attn">
+                @foreach (var r in needAttention.Take(40))
+                {
+                    <li>
+                        <a asp-area="Admin" asp-action="Titles" asp-route-type="@r.Type" asp-fragment="@($"row-{r.Type}-{r.Id}")"><b>@r.Name</b></a>
+                        <span class="seo-kind">@Model.First(g => g.Type == r.Type).Label</span>
+                        <ul>
+                            @foreach (var issue in r.Issues())
+                            {
+                                <li>@issue</li>
+                            }
+                        </ul>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</div>

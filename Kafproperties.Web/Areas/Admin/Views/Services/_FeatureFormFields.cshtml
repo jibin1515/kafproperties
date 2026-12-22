@@ -1,0 +1,42 @@
+@model ServiceFeatureFormModel
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+<input type="hidden" asp-for="ServiceId" />
+<input type="hidden" asp-for="DisplayOrder" />
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Title" class="admin-form-label">Title <span class="lang-tag en">EN</span> <span class="text-danger">*</span></label>
+        <input asp-for="Title" class="admin-input" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="TitleAr" class="admin-form-label">Title <span class="lang-tag ar">AR</span></label>
+        <input asp-for="TitleAr" class="admin-input dir-rtl" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Description" class="admin-form-label">Description <span class="lang-tag en">EN</span></label>
+        <textarea asp-for="Description" rows="3" class="admin-textarea"></textarea>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DescriptionAr" class="admin-form-label">Description <span class="lang-tag ar">AR</span></label>
+        <textarea asp-for="DescriptionAr" rows="3" class="admin-textarea dir-rtl"></textarea>
+    </div>
+    <div class="col-md-6">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Feature Image (Optional)",
+            FileInputName = "ImageFile",
+            FileInputId = "svcFeatImgFile",
+            PreviewContainerId = "svcFeatPreviewBox",
+            PreviewImgId = "svcFeatPreviewImg",
+            RemoveButtonId = "svcFeatRemoveBtn",
+            RemoveInputName = "RemoveImage",
+            RemoveInputId = "svcFeatRemoveInput",
+            ExistingPath = Model.ImagePath
+        }' />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ImageAltText" class="admin-form-label">Image Alt Text</label>
+        <input asp-for="ImageAltText" class="admin-input" />
+        <label class="admin-checkbox-label mt-3"><input asp-for="IsActive" type="checkbox" /> <span>Active</span></label>
+    </div>
+</div>

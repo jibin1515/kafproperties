@@ -1,0 +1,35 @@
+@model Kafproperties.Application.DTOs.Social.SocialUploadVm
+@using Kafproperties.Application.Helpers
+@{
+    var hasImg = !string.IsNullOrWhiteSpace(Model.ImagePath);
+}
+<div class="soc-up" data-path="@Model.Path">
+    <div class="soc-thumb @(hasImg ? "" : "is-empty")" data-role="thumb">
+        @if (hasImg)
+        {
+            <img src="@Model.ImagePath" alt="@Model.Label preview" />
+        }
+        else
+        {
+            <span>1200 &times; 630</span>
+        }
+    </div>
+    <div class="soc-up-body">
+        <div class="soc-up-title">@Model.Label</div>
+        <div class="soc-up-req">@SocialImageHelper.Requirement</div>
+        <div class="soc-up-info" data-role="info">
+            @if (Model.Width > 0 && Model.Height > 0)
+            {
+                @($"{Model.Width} × {Model.Height} px")
+            }
+        </div>
+        <div class="soc-up-actions">
+            <label class="btn-admin-secondary" style="padding: 6px 12px; cursor: pointer;">
+                <span data-role="choose">@(hasImg ? "Replace image" : "Choose image")</span>
+                <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden />
+            </label>
+            <button type="button" class="btn-admin-secondary" style="padding: 6px 12px; @(hasImg ? "" : "display:none;")" data-act="rmImg">Remove</button>
+        </div>
+        <div class="soc-up-msg" data-role="upmsg"></div>
+    </div>
+</div>

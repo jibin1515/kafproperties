@@ -1,0 +1,113 @@
+@model AboutAdminDto
+@{
+    ViewData["Title"] = "Board of Directors";
+}
+
+<div class="admin-quick-nav">
+    <a href="#sec-board-intro" class="admin-quick-chip">1. Page Intro Text</a>
+    <a href="#sec-board-members" class="admin-quick-chip">2. Board Members</a>
+</div>
+
+@Html.AntiForgeryToken()
+
+<!-- 1. BOARD INTRO -->
+<section id="sec-board-intro" class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">1. Board of Directors Intro</h2>
+            <p class="admin-card-subtitle">Manage introductory text shown above the Board of Directors grid.</p>
+        </div>
+    </div>
+
+    <form asp-area="Admin" asp-controller="About" asp-action="SaveBoardIntro" method="post">
+        @Html.AntiForgeryToken()
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="admin-form-label">Intro Text <span class="lang-tag en">EN</span></label>
+                <textarea name="boardIntroText" rows="4" class="admin-textarea" data-clean-rte="true">@Model.VisionMission?.BoardIntroText</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Intro Text <span class="lang-tag ar">AR</span></label>
+                <textarea name="boardIntroTextAr" rows="4" class="admin-textarea dir-rtl" data-clean-rte="true">@Model.VisionMission?.BoardIntroTextAr</textarea>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end mt-3">
+            <button type="submit" class="btn-admin-primary">Save Board Intro</button>
+        </div>
+    </form>
+</section>
+
+<!-- 2. BOARD MEMBERS -->
+<section id="sec-board-members" class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">2. Board Members</h2>
+            <p class="admin-card-subtitle">Manage Board member profiles displayed on the Board of Directors page. Drag rows to swap display order.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="About" asp-action="CreateBoardMember" class="btn-admin-primary">+ Add Board Member</a>
+    </div>
+
+    @if (Model.BoardMembers.Count == 0)
+    {
+        <div class="admin-empty-state">No board members added yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 48px;"></th>
+                        <th style="width: 72px;">Order</th>
+                        <th>Photo</th>
+                        <th>Name (EN)</th>
+                        <th>Role / Title</th>
+                        <th>Status</th>
+                        <th>Options</th>
+                    </tr>
+                </thead>
+                <tbody id="boardMembersTableBody">
+                    @foreach (var m in Model.BoardMembers)
+                    {
+                        <tr data-id="@m.Id">
+                            <td class="drag-handle-cell" title="Drag to swap">
+                                <span class="drag-handle-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="9" cy="6" r="1.75"></circle><circle cx="15" cy="6" r="1.75"></circle>
+                                        <circle cx="9" cy="12" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle>
+                                        <circle cx="9" cy="18" r="1.75"></circle><circle cx="15" cy="18" r="1.75"></circle>
+                                    </svg>
+                                </span>
+                            </td>
+                            <td><span class="order-badge">@m.DisplayOrder</span></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(m.ImagePath))
+                                {
+                                    <img src="@m.ImagePath" alt="@m.ImageAltText" class="table-thumb" />
+                                }
+                                else
+                                {
+                                    <span class="text-secondary small">No photo</span>
+                                }
+                            </td>
+                            <td>@m.Name</td>
+                            <td>@m.RoleTitle</td>
+                            <td><span class="status-pill @(m.IsActive ? "active" : "inactive")">@(m.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="table-actions-cell">
+                                <partial name="_TableRowActions" model='new TableRowActionsModel { Id = m.Id, EditAction = "EditBoardMember", DeleteAction = "DeleteBoardMember" }' />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            initSwapSortableTable("#boardMembersTableBody", "/Admin/About/UpdateBoardMemberOrders");
+        });
+    </script>
+}

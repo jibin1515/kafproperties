@@ -1,0 +1,87 @@
+@model NewsAdminIndexDto
+@{
+    var sectionTitle = (string?)ViewBag.SectionTitle ?? (Model.ArticleType == "Insight" ? "Insights & Articles" : "News & Updates");
+    ViewData["Title"] = $"{sectionTitle} Management";
+    var updateOrdersUrl = Url.Action("UpdateOrders") ?? "/Admin/News/UpdateOrders";
+}
+
+<div class="admin-card">
+    @Html.AntiForgeryToken()
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">@sectionTitle</h2>
+            <p class="admin-card-subtitle">Manage articles, detail banners, gallery photos, and Homepage Section 5 visibility. Drag rows to swap display order.</p>
+        </div>
+        <a asp-area="Admin" asp-action="Create" class="btn-admin-primary">+ Add Article</a>
+    </div>
+
+    @if (Model.Articles.Count == 0)
+    {
+        <div class="admin-empty-state">No articles created yet. Click <strong>+ Add Article</strong> to create your first entry.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 48px;"></th>
+                        <th style="width: 72px;">Order</th>
+                        <th>Card Image</th>
+                        <th>Title (EN)</th>
+                        <th>Title (AR)</th>
+                        <th>Published</th>
+                       
+                        <th>Show On Home</th>
+                        <th>Status</th>
+                        <th>Options</th>
+                    </tr>
+                </thead>
+                <tbody id="newsTableBody">
+                    @foreach (var item in Model.Articles)
+                    {
+                        <tr data-id="@item.Id">
+                            <td class="drag-handle-cell" title="Drag to reorder">
+                                <span class="drag-handle-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="9" cy="6" r="1.75"></circle><circle cx="15" cy="6" r="1.75"></circle>
+                                        <circle cx="9" cy="12" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle>
+                                        <circle cx="9" cy="18" r="1.75"></circle><circle cx="15" cy="18" r="1.75"></circle>
+                                    </svg>
+                                </span>
+                            </td>
+                            <td><span class="order-badge">@item.DisplayOrder</span></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.CardImagePath))
+                                {
+                                    <img src="@item.CardImagePath" alt="@item.CardImageAltText" class="table-thumb" />
+                                }
+                                else
+                                {
+                                    <span class="text-secondary small">No image</span>
+                                }
+                            </td>
+                            <td>@item.Title</td>
+                            <td class="dir-rtl">@item.TitleAr</td>
+                            <td>@item.PublishedDate.ToString("yyyy-MM-dd")</td>
+                          
+                            <td><span class="status-pill @(item.ShowOnHome ? "active" : "inactive")">@(item.ShowOnHome ? "Shown" : "Hidden")</span></td>
+                            <td><span class="status-pill @(item.IsActive ? "active" : "inactive")">@(item.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="table-actions-cell">
+                                <partial name="_TableRowActions" model='new TableRowActionsModel { Id = item.Id, EditAction = "Edit", DeleteAction = "Delete" }' />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            initSwapSortableTable("#newsTableBody", "@updateOrdersUrl");
+        });
+    </script>
+}

@@ -1,0 +1,73 @@
+@model List<NewsGalleryImage>
+@{
+    var article = (NewsArticle)ViewBag.Article;
+    ViewData["Title"] = $"Gallery - {article.Title}";
+    var updateGalleryUrl = Url.Action("UpdateGalleryOrders", new { newsArticleId = article.Id });
+}
+
+<div class="admin-card">
+    @Html.AntiForgeryToken()
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Gallery: @article.Title</h2>
+            <p class="admin-card-subtitle">Drag rows to swap display order.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-area="Admin" asp-action="Index" class="btn-admin-secondary">Back to List</a>
+            <a asp-area="Admin" asp-action="CreateGalleryImage" asp-route-newsArticleId="@article.Id" class="btn-admin-primary">+ Add Photo</a>
+        </div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="admin-empty-state">No gallery images uploaded yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 48px;"></th>
+                        <th style="width: 72px;">Order</th>
+                        <th>Image</th>
+                        <th>Alt Text</th>
+                        <th>Status</th>
+                        <th>Options</th>
+                    </tr>
+                </thead>
+                <tbody id="newsGalleryTableBody">
+                    @foreach (var g in Model)
+                    {
+                        <tr data-id="@g.Id">
+                            <td class="drag-handle-cell" title="Drag to reorder">
+                                <span class="drag-handle-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="9" cy="6" r="1.75"></circle><circle cx="15" cy="6" r="1.75"></circle>
+                                        <circle cx="9" cy="12" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle>
+                                        <circle cx="9" cy="18" r="1.75"></circle><circle cx="15" cy="18" r="1.75"></circle>
+                                    </svg>
+                                </span>
+                            </td>
+                            <td><span class="order-badge">@g.DisplayOrder</span></td>
+                            <td><img src="@g.ImagePath" alt="@g.AltText" class="table-thumb" /></td>
+                            <td>@(string.IsNullOrWhiteSpace(g.AltText) ? "-" : g.AltText)</td>
+                            <td><span class="status-pill @(g.IsActive ? "active" : "inactive")">@(g.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="table-actions-cell">
+                                <partial name="_TableRowActions" model='new TableRowActionsModel { Id = g.Id, EditAction = "EditGalleryImage", DeleteAction = "DeleteGalleryImage" }' />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            initSwapSortableTable("#newsGalleryTableBody", "@updateGalleryUrl");
+        });
+    </script>
+}

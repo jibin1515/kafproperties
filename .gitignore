@@ -1,0 +1,36 @@
+## Visual Studio / Rider / IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+
+## Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+publish/
+
+## Runtime / local uploads
+Kafproperties.Web/wwwroot/uploads/
+Kafproperties.Web/wwwroot/uploads/*
+
+## Secrets / local overrides
+appsettings.Local.json
+*.pfx
+*.snk
+
+## OS files
+.DS_Store
+Thumbs.db

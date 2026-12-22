@@ -1,0 +1,121 @@
+@model NewsArticleFormModel
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+<input type="hidden" asp-for="ArticleType" />
+<input type="hidden" asp-for="DisplayOrder" />
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Title" class="admin-form-label">Headline <span class="lang-tag en">EN</span> <span class="text-danger">*</span></label>
+        <input asp-for="Title" id="insightTitle" class="admin-input" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="TitleAr" class="admin-form-label">Headline <span class="lang-tag ar">AR</span></label>
+        <input asp-for="TitleAr" class="admin-input dir-rtl" />
+    </div>
+
+    <div class="col-12">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="PageUrl" class="admin-form-label">URL Slug <span class="text-danger">*</span></label>
+                <div class="slug-input-group">
+                    <span class="slug-prefix-addon">/insights-articles/</span>
+                    <input asp-for="PageUrl" id="insightSlug" class="admin-input" />
+                </div>
+                <div class="slug-url-preview">Public URL: <code>/insights-articles/<span id="insightSlugPreview">@Model.PageUrl</span></code></div>
+                <span asp-validation-for="PageUrl" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="PublishedDate" class="admin-form-label">Published Date <span class="text-danger">*</span></label>
+                <input asp-for="PublishedDate" type="date" class="admin-input" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Category" class="admin-form-label">Category Label <span class="lang-tag en">EN</span></label>
+        <input asp-for="Category" class="admin-input" placeholder="Market Insights / Analysis" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="CategoryAr" class="admin-form-label">Category Label <span class="lang-tag ar">AR</span></label>
+        <input asp-for="CategoryAr" class="admin-input dir-rtl" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Content" class="admin-form-label">Full Article Body <span class="lang-tag en">EN</span></label>
+        <textarea asp-for="Content" class="admin-textarea" data-clean-rte="true"></textarea>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ContentAr" class="admin-form-label">Full Article Body <span class="lang-tag ar">AR</span></label>
+        <textarea asp-for="ContentAr" class="admin-textarea dir-rtl" data-clean-rte="true"></textarea>
+    </div>
+
+    <div class="col-md-4">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Card Image",
+            FileInputName = "CardImageFile",
+            FileInputId = "insightCardFile",
+            PreviewContainerId = "insightCardPreviewBox",
+            PreviewImgId = "insightCardPreviewImg",
+            RemoveButtonId = "insightCardRemoveBtn",
+            RemoveInputName = "RemoveCardImage",
+            RemoveInputId = "insightCardRemoveInput",
+            ExistingPath = Model.CardImagePath
+        }' />
+        <label asp-for="CardImageAltText" class="admin-form-label">Card Image Alt Text</label>
+        <input asp-for="CardImageAltText" class="admin-input" />
+    </div>
+
+    <div class="col-md-4">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Detail Main Image",
+            FileInputName = "DetailImageFile",
+            FileInputId = "insightDetailFile",
+            PreviewContainerId = "insightDetailPreviewBox",
+            PreviewImgId = "insightDetailPreviewImg",
+            RemoveButtonId = "insightDetailRemoveBtn",
+            RemoveInputName = "RemoveDetailImage",
+            RemoveInputId = "insightDetailRemoveInput",
+            ExistingPath = Model.DetailImagePath
+        }' />
+        <label asp-for="DetailImageAltText" class="admin-form-label">Detail Image Alt Text</label>
+        <input asp-for="DetailImageAltText" class="admin-input" />
+    </div>
+
+    <div class="col-md-4">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Banner Image Override",
+            FileInputName = "BannerImageFile",
+            FileInputId = "insightBannerFile",
+            PreviewContainerId = "insightBannerPreviewBox",
+            PreviewImgId = "insightBannerPreviewImg",
+            RemoveButtonId = "insightBannerRemoveBtn",
+            RemoveInputName = "RemoveBannerImage",
+            RemoveInputId = "insightBannerRemoveInput",
+            ExistingPath = Model.BannerImagePath
+        }' />
+        <label asp-for="BannerImageAltText" class="admin-form-label">Banner Image Alt Text</label>
+        <input asp-for="BannerImageAltText" class="admin-input" />
+    </div>
+</div>
+
+<hr class="my-4" />
+<h3 class="h6 fw-bold mb-3">SEO Metadata</h3>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="MetaTitle" class="admin-form-label">Meta Title <span class="lang-tag en">EN</span></label>
+        <input asp-for="MetaTitle" class="admin-input" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="MetaTitleAr" class="admin-form-label">Meta Title <span class="lang-tag ar">AR</span></label>
+        <input asp-for="MetaTitleAr" class="admin-input dir-rtl" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="MetaDescription" class="admin-form-label">Meta Description <span class="lang-tag en">EN</span></label>
+        <textarea asp-for="MetaDescription" rows="2" class="admin-textarea"></textarea>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="MetaDescriptionAr" class="admin-form-label">Meta Description <span class="lang-tag ar">AR</span></label>
+        <textarea asp-for="MetaDescriptionAr" rows="2" class="admin-textarea dir-rtl"></textarea>
+    </div>
+</div>

@@ -1,0 +1,17 @@
+@model BoardMemberFormModel
+@{ ViewData["Title"] = "Edit Board Member"; }
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div><h2 class="admin-card-title">Edit Board Member</h2></div>
+        <a asp-area="Admin" asp-action="BoardDirectors" class="btn-admin-secondary">Back to Board of Directors</a>
+    </div>
+    <form asp-area="Admin" asp-action="EditBoardMember" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <partial name="_BoardMemberFormFields" model="Model" />
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a asp-area="Admin" asp-action="BoardDirectors" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Save Changes</button>
+        </div>
+    </form>
+</div>

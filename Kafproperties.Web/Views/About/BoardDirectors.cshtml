@@ -1,0 +1,149 @@
+@model BoardDirectorsPublicPageDto
+@{
+    var isArabic = Model.IsArabic;
+
+    string L(string? en, string? ar) => isArabic && !string.IsNullOrWhiteSpace(ar) ? ar! : (en ?? string.Empty);
+
+    var banner = Model.PageBanner;
+    var hasBannerImage = !string.IsNullOrWhiteSpace(banner?.BannerImagePath);
+    var bannerTitle = L(banner?.BannerTitle, banner?.BannerTitleAr);
+    var breadcrumbCurrent = L(banner?.BreadcrumbLabel, banner?.BreadcrumbLabelAr);
+
+    var introText = RichHtmlHelper.Normalize(L(Model.Settings?.BoardIntroText, Model.Settings?.BoardIntroTextAr));
+    var hasIntro = !string.IsNullOrWhiteSpace(introText);
+    var hasMembers = Model.Members.Count > 0;
+    var hasAnyContent = hasIntro || hasMembers;
+}
+
+<!-- start page title section -->
+@if (hasBannerImage || !string.IsNullOrWhiteSpace(bannerTitle) || !string.IsNullOrWhiteSpace(breadcrumbCurrent))
+{
+    <section class="wow animate__fadeIn @(hasBannerImage ? "parallax" : "bg-extra-dark-gray")"
+             @(hasBannerImage ? Html.Raw($"data-parallax-background-ratio=\"0.5\" style=\"background-image:url('{banner!.BannerImagePath}');\"") : Html.Raw(string.Empty))>
+        @if (hasBannerImage)
+        {
+            <div class="opacity-medium bg-extra-dark-gray"></div>
+        }
+        <div class="container position-relative">
+            <div class="row">
+                <div class="col-12 extra-small-screen page-title-large d-flex flex-column justify-content-center text-center">
+                    @if (!string.IsNullOrWhiteSpace(bannerTitle))
+                    {
+                        <h1 class="text-white-2 alt-font font-weight-600 letter-spacing-minus-1 margin-15px-bottom">@bannerTitle</h1>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(breadcrumbCurrent))
+                    {
+                        <div class="breadcrumb alt-font text-small justify-content-center sm-margin-10px-top">
+                            <ul class="text-center">
+                                <li><a href="@(isArabic ? "/ar" : "/")" class="text-dark-gray">@(isArabic ? "الرئيسية" : "Home")</a></li>
+                                <li><a href="@(isArabic ? "/ar/about" : "/about")" class="text-dark-gray">@(isArabic ? "من نحن" : "About Us")</a></li>
+                                <li>@breadcrumbCurrent</li>
+                            </ul>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+}
+<!-- end page title section -->
+
+@if (!hasAnyContent)
+{
+    <section class="wow animate__fadeIn bg-light-gray padding-100px-tb text-center">
+        <div class="container">
+       
+            <p class="text-medium-gray mx-auto mb-4" style="max-width: 560px;">
+                @(isArabic
+                    ? "لم يتم إضافة محتوى صفحة مجلس الإدارة بعد. يرجى تحديث المحتوى من لوحة التحكم."
+                    : "Board of Directors content has not been added yet.")
+            </p>
+          
+        </div>
+    </section>
+}
+else
+{
+    <!-- start team section -->
+    <section class="wow animate__fadeIn z-index-5">
+        <div class="container-fluid padding-thirteen-lr lg-padding-six-lr">
+            @if (hasIntro)
+            {
+                <div class="row align-items-center justify-content-center">
+                    <div class="col-12 col-lg-7 col-md-8 text-center text-md-@(isArabic ? "end" : "start") padding-four-lr lg-padding-four-lr md-padding-15px-lr wow animate__fadeInRight teamdiv" data-wow-delay="0.2s">
+                        <div class="w-100">@Html.Raw(introText)</div>
+                    </div>
+                </div>
+            }
+
+            @if (hasMembers)
+            {
+                <div class="row row-cols-1 row-cols-lg-4 row-cols-sm-2 justify-content-center">
+                    @for (var i = 0; i < Model.Members.Count; i++)
+                    {
+                        var member = Model.Members[i];
+                        var name = L(member.Name, member.NameAr);
+                        var roleTitle = L(member.RoleTitle, member.RoleTitleAr);
+                        var hasSocial = !string.IsNullOrWhiteSpace(member.FacebookUrl)
+                            || !string.IsNullOrWhiteSpace(member.InstagramUrl)
+                            || !string.IsNullOrWhiteSpace(member.LinkedInUrl);
+                        var delayStep = i % 4;
+                        var delayAttr = delayStep == 0 ? "" : $"data-wow-delay=\"{(delayStep * 0.2):0.0}s\"";
+
+                        <!-- start team item -->
+                        <div class="col team-block text-@(isArabic ? "end" : "start") team-style-1 mt-4 wow animate__fadeInUp" @Html.Raw(delayAttr)>
+                            <figure>
+                                @if (!string.IsNullOrWhiteSpace(member.ImagePath))
+                                {
+                                    <div class="team-image sm-w-100">
+                                        <img src="@member.ImagePath" alt="@(member.ImageAltText ?? name)" />
+                                        @if (hasSocial)
+                                        {
+                                            <div class="overlay-content text-center d-flex align-items-center justify-content-center">
+                                                <div class="icon-social-small">
+                                                    @if (!string.IsNullOrWhiteSpace(member.FacebookUrl))
+                                                    {
+                                                        <a href="@member.FacebookUrl" target="_blank" rel="noopener" class="text-white-2 text-white-2-hover" aria-label="Facebook">
+                                                            <i class="fab fa-facebook-f"></i>
+                                                        </a>
+                                                    }
+                                                    @if (!string.IsNullOrWhiteSpace(member.InstagramUrl))
+                                                    {
+                                                        <a href="@member.InstagramUrl" target="_blank" rel="noopener" class="text-white-2 text-white-2-hover" aria-label="Instagram">
+                                                            <i class="fab fa-instagram"></i>
+                                                        </a>
+                                                    }
+                                                    @if (!string.IsNullOrWhiteSpace(member.LinkedInUrl))
+                                                    {
+                                                        <a href="@member.LinkedInUrl" target="_blank" rel="noopener" class="text-white-2 text-white-2-hover" aria-label="LinkedIn">
+                                                            <i class="fab fa-linkedin-in"></i>
+                                                        </a>
+                                                    }
+                                                </div>
+                                            </div>
+                                            <div class="team-overlay bg-deep-pink opacity8"></div>
+                                        }
+                                    </div>
+                                }
+                                <figcaption>
+                                    <div class="team-member-position margin-20px-top text-center">
+                                        @if (!string.IsNullOrWhiteSpace(name))
+                                        {
+                                            <div class="text-medium font-weight-600 text-extra-dark-gray text-uppercase">@name</div>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(roleTitle))
+                                        {
+                                            <div class="text-small text-uppercase text-medium-gray">@roleTitle</div>
+                                        }
+                                    </div>
+                                </figcaption>
+                            </figure>
+                        </div>
+                        <!-- end team item -->
+                    }
+                </div>
+            }
+        </div>
+    </section>
+    <!-- end team section -->
+}

@@ -1,0 +1,19 @@
+@model PropertyCategoryFormModel
+@{ ViewData["Title"] = "Add Property Category"; }
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div><h2 class="admin-card-title">Add Property Category</h2></div>
+        <a asp-area="Admin" asp-action="Index" class="btn-admin-secondary">Back to Properties</a>
+    </div>
+    <form asp-area="Admin" asp-action="CreateCategory" method="post">
+        @Html.AntiForgeryToken()
+        <partial name="_CategoryFormFields" model="Model" />
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a asp-area="Admin" asp-action="Index" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Create Category</button>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <script>document.addEventListener("DOMContentLoaded", function () { initSlugPreview("#catName", "#catSlug", "#catSlugPreview"); });</script>
+}

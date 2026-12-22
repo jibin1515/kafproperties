@@ -1,0 +1,224 @@
+@model List<PageSetting>
+@{
+    ViewData["Title"] = "Pages & Banners";
+    var existingSlugs = Model
+        .Select(x => StandardPages.IsHomeSlug(x.PageSlug) ? StandardPages.HomeSlug : StandardPages.NormalizeSlug(x.PageSlug))
+        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    var missingRecommended = StandardPages.Definitions
+        .Where(p => !existingSlugs.Contains(p.Slug))
+        .ToList();
+}
+
+@if (missingRecommended.Count > 0)
+{
+    <div class="origin-module-banner flex-wrap">
+        <span>Quick Add Standard Page:</span>
+        <div class="d-flex flex-wrap gap-2">
+            @foreach (var rec in missingRecommended)
+            {
+                <a asp-area="Admin"
+                   asp-controller="Pages"
+                   asp-action="Create"
+                   asp-route-slug="@rec.Slug"
+                   asp-route-name="@rec.Name"
+                   class="btn-admin-secondary">
+                    + @rec.Name (@StandardPages.GetPublicUrl(rec.Slug))
+                </a>
+            }
+        </div>
+    </div>
+}
+
+<div class="admin-card">
+    @Html.AntiForgeryToken()
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Pages &amp; Banners</h2>
+            <p class="admin-card-subtitle">Manage website pages, top header banners, SEO titles, and display order. Drag rows to swap display order.</p>
+        </div>
+        <div class="pages-toolbar-controls">
+            <form asp-area="Admin" asp-controller="Pages" asp-action="SyncStandardPages" method="post" style="display:inline;">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-admin-secondary">
+                    <i class="ri-refresh-line"></i>
+                    <span>Sync Available Pages</span>
+                </button>
+            </form>
+            <a asp-area="Admin" asp-controller="Pages" asp-action="Create" class="btn-admin-primary">+ Add Page</a>
+        </div>
+    </div>
+
+    <div class="row g-3 align-items-center mb-3">
+        <div class="col-md-4 pages-entries-group">
+            <select id="pagesPerPageSelect" class="admin-select pages-entries-select" aria-label="Entries per page">
+                <option value="all" selected>All</option>
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+            </select>
+            <span>entries per page</span>
+        </div>
+        <div class="col-md-8 d-flex justify-content-md-end pages-search-group">
+            <label for="pagesSearchInput" class="mb-0">Search:</label>
+            <input type="search" id="pagesSearchInput" class="admin-input pages-search-input" placeholder="Search pages..." />
+        </div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="admin-empty-state">No pages configured yet. Click <strong>Sync Available Pages</strong> or <strong>+ Add Page</strong> above.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table" id="pagesTable">
+                <thead>
+                    <tr>
+                        <th style="width: 48px;"></th>
+                        <th style="width: 72px;">Order</th>
+                        <th>Banner</th>
+                        <th>Page Name (EN)</th>
+                        <th>Route</th>
+                        <th>Status</th>
+                        <th>Options</th>
+                    </tr>
+                </thead>
+                <tbody id="pagesTableBody">
+                    @foreach (var item in Model)
+                    {
+                        var publicUrl = StandardPages.GetPublicUrl(item.PageSlug);
+                        <tr data-id="@item.Id" data-search="@($"{item.PageName} {item.PageNameAr} {publicUrl}".ToLowerInvariant())">
+                            <td class="drag-handle-cell" title="Drag to reorder">
+                                <span class="drag-handle-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="9" cy="6" r="1.75"></circle><circle cx="15" cy="6" r="1.75"></circle>
+                                        <circle cx="9" cy="12" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle>
+                                        <circle cx="9" cy="18" r="1.75"></circle><circle cx="15" cy="18" r="1.75"></circle>
+                                    </svg>
+                                </span>
+                            </td>
+                            <td><span class="order-badge">@item.DisplayOrder</span></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.BannerImagePath))
+                                {
+                                    <img src="@item.BannerImagePath" alt="@item.BannerAltText" class="table-thumb" />
+                                }
+                                else
+                                {
+                                    <span class="text-secondary small">Default</span>
+                                }
+                            </td>
+                            <td>@item.PageName</td>
+                            <td><a href="@publicUrl" target="_blank" rel="noopener"><code>@publicUrl</code></a></td>
+                            <td>
+                                <span class="status-pill @(item.IsActive ? "active" : "inactive")">@(item.IsActive ? "Active" : "Inactive")</span>
+                            </td>
+                            <td class="table-actions-cell">
+                                @if (item.IsPermanent)
+                                {
+                                    <div class="table-actions-group">
+                                        <a asp-area="Admin" asp-action="Edit" asp-route-id="@item.Id" class="btn-table-action btn-table-edit" title="Edit">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M12 20h9"></path>
+                                                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                                            </svg>
+                                        </a>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <partial name="_TableRowActions" model='new TableRowActionsModel { Id = item.Id, EditAction = "Edit", DeleteAction = "Delete" }' />
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div id="pagesEmptyFilterState" class="admin-empty-state mt-3" style="display: none;">No pages match your search query.</div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <span id="pagesEntrySummary" class="small text-secondary"></span>
+            <div id="pagesPagerControls" class="d-flex gap-2"></div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const tbody = document.getElementById("pagesTableBody");
+            if (!tbody) return;
+
+            initSwapSortableTable("#pagesTableBody", "/Admin/Pages/UpdateOrders");
+
+            const searchInput = document.getElementById("pagesSearchInput");
+            const perPageSelect = document.getElementById("pagesPerPageSelect");
+            const emptyState = document.getElementById("pagesEmptyFilterState");
+            const entrySummary = document.getElementById("pagesEntrySummary");
+            const pagerControls = document.getElementById("pagesPagerControls");
+            let currentPage = 1;
+
+            function renderTableView() {
+                const allRows = Array.from(tbody.querySelectorAll("tr[data-id]"));
+                const query = (searchInput.value || "").trim().toLowerCase();
+                const perPageValue = perPageSelect.value;
+                const pageSize = perPageValue === "all" ? allRows.length : parseInt(perPageValue, 10);
+
+                const matchedRows = allRows.filter(function (row) {
+                    return !query || (row.getAttribute("data-search") || "").includes(query);
+                });
+
+                const totalPages = pageSize > 0 ? Math.max(1, Math.ceil(matchedRows.length / pageSize)) : 1;
+                if (currentPage > totalPages) currentPage = totalPages;
+
+                const startIdx = (currentPage - 1) * pageSize;
+                const endIdx = perPageValue === "all" ? matchedRows.length : startIdx + pageSize;
+                const visibleSet = new Set(matchedRows.slice(startIdx, endIdx));
+
+                allRows.forEach(function (row) {
+                    row.style.display = visibleSet.has(row) ? "" : "none";
+                });
+
+                const isFiltered = query.length > 0 || perPageValue !== "all";
+                tbody.dataset.dragDisabled = isFiltered ? "true" : "false";
+                tbody.classList.toggle("drag-disabled", isFiltered);
+
+                if (emptyState) emptyState.style.display = matchedRows.length === 0 ? "block" : "none";
+                if (entrySummary) {
+                    entrySummary.textContent = matchedRows.length === 0
+                        ? "Showing 0 entries"
+                        : `Showing ${startIdx + 1} to ${Math.min(endIdx, matchedRows.length)} of ${matchedRows.length} entries`;
+                }
+
+                if (pagerControls) {
+                    pagerControls.innerHTML = "";
+                    if (perPageValue !== "all" && totalPages > 1) {
+                        const prevBtn = document.createElement("button");
+                        prevBtn.type = "button";
+                        prevBtn.className = "btn-admin-secondary";
+                        prevBtn.textContent = "Previous";
+                        prevBtn.disabled = currentPage <= 1;
+                        prevBtn.onclick = function () { currentPage--; renderTableView(); };
+
+                        const nextBtn = document.createElement("button");
+                        nextBtn.type = "button";
+                        nextBtn.className = "btn-admin-secondary";
+                        nextBtn.textContent = "Next";
+                        nextBtn.disabled = currentPage >= totalPages;
+                        nextBtn.onclick = function () { currentPage++; renderTableView(); };
+
+                        pagerControls.appendChild(prevBtn);
+                        pagerControls.appendChild(nextBtn);
+                    }
+                }
+            }
+
+            if (searchInput) searchInput.addEventListener("input", function () { currentPage = 1; renderTableView(); });
+            if (perPageSelect) perPageSelect.addEventListener("change", function () { currentPage = 1; renderTableView(); });
+            renderTableView();
+        });
+    </script>
+}

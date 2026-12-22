@@ -1,0 +1,158 @@
+@{
+    ViewData["Title"] = "Visitor Analytics";
+}
+
+@section Styles
+{
+    <partial name="_ModuleMap" />
+    <partial name="_AnalyticsHead" />
+}
+
+<div class="an is-loading" id="an">
+    <div class="an-head">
+        <div>
+            <p class="an-sub">Real-time traffic, visitor origins, devices, and form leads across KAF Properties.</p>
+        </div>
+        <partial name="_AnalyticsFilters" />
+    </div>
+
+    <div id="anBanner" class="an-banner" hidden role="status"></div>
+
+    <div class="an-grid an-stats">
+        <section class="an-card an-stat">
+            <span class="an-stat-ic tone-blue" data-icon="users" data-size="24"></span>
+            <div>
+                <div class="an-stat-n" id="sUnique">&ndash;</div>
+                <div class="an-stat-l">Unique visitors</div>
+            </div>
+        </section>
+        <section class="an-card an-stat">
+            <span class="an-stat-ic tone-navy" data-icon="globe" data-size="24"></span>
+            <div>
+                <div class="an-stat-n" id="sTotal">&ndash;</div>
+                <div class="an-stat-l">Total visits</div>
+            </div>
+        </section>
+        <section class="an-card an-stat">
+            <span class="an-stat-ic tone-pink" data-icon="eye" data-size="24"></span>
+            <div>
+                <div class="an-stat-n" id="sPageViews">&ndash;</div>
+                <div class="an-stat-l">Page views</div>
+            </div>
+        </section>
+        <section class="an-card an-stat">
+            <span class="an-stat-ic tone-orange" data-icon="clock" data-size="24"></span>
+            <div>
+                <div class="an-stat-n" id="sAvgEngage">&ndash;</div>
+                <div class="an-stat-l">Avg engaged time</div>
+            </div>
+        </section>
+        <section class="an-card an-stat">
+            <span class="an-stat-ic tone-green" data-icon="percent" data-size="24"></span>
+            <div>
+                <div class="an-stat-n" id="sEngageRate">&ndash;</div>
+                <div class="an-stat-l">Engagement rate</div>
+            </div>
+        </section>
+        <section class="an-card an-stat">
+            <span class="an-stat-ic tone-pink" data-icon="lead" data-size="24"></span>
+            <div>
+                <div class="an-stat-n" id="sKeyEvents">&ndash;</div>
+                <div class="an-stat-l">Key events &amp; leads</div>
+            </div>
+        </section>
+    </div>
+
+    <div class="an-grid an-row-2">
+        <section class="an-card">
+            <h2>14-Day Visitor Trend <span data-icon="trendingUp"></span></h2>
+            <div id="trendChart"></div>
+            <div id="split" class="an-split-wrap mt-3">
+                <div class="an-split-bar">
+                    <div id="segNew" class="an-seg-new"></div>
+                    <div id="segRet" class="an-seg-ret"></div>
+                </div>
+                <div class="an-split-legend">
+                    <span><i class="dot new"></i> New: <b id="sNew">&ndash;</b></span>
+                    <span><i class="dot ret"></i> Returning: <b id="sRet">&ndash;</b></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="an-card">
+            <h2>Key Events <span data-icon="click"></span></h2>
+            <div id="bEvents"></div>
+        </section>
+    </div>
+
+    <div class="an-grid an-row-3">
+        <section class="an-card"><h2>Traffic Sources <span data-icon="compass"></span></h2><div id="bSources"></div></section>
+        <section class="an-card"><h2>Countries <span data-icon="globe"></span></h2><div id="bCountries"></div></section>
+        <section class="an-card"><h2>Browsers <span data-icon="monitor"></span></h2><div id="bBrowsers"></div></section>
+        <section class="an-card"><h2>Devices <span data-icon="smartphone"></span></h2><div id="bDevices"></div></section>
+        <section class="an-card"><h2>Operating Systems <span data-icon="layers"></span></h2><div id="bOs"></div></section>
+        <section class="an-card"><h2>Site Language &amp; Bots <span data-icon="languages"></span></h2><div id="bLang"></div><hr class="my-3" /><div id="bBots"></div></section>
+    </div>
+
+    <section class="an-card mt-4">
+        <h2>Visitor Geography Map <span data-icon="pin"></span></h2>
+        <div id="map" class="an-map"></div>
+    </section>
+
+    <section class="an-card mt-4">
+        <div class="an-table-head">
+            <button type="button" id="visitsToggle" class="an-visits-toggle" aria-expanded="true">
+                <h2>Recent Visits <small id="tCount"></small></h2>
+            </button>
+            <div id="visitsTools" class="an-tools">
+                <label class="an-check">
+                    <input type="checkbox" id="showBots" style="accent-color: #7c3aed;" /> Show bots
+                </label>
+                <label class="an-rows">
+                    Rows
+                    <select id="pageSize" class="an-pill an-mini">
+                        <option value="10">10</option>
+                        <option value="20" selected>20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                        <option value="all">All</option>
+                    </select>
+                </label>
+            </div>
+        </div>
+
+        <div id="visitsBody">
+            <div class="an-table-wrap">
+                <table class="an-table admin-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>Location</th>
+                            <th>Device / Browser</th>
+                            <th>Source</th>
+                            <th>Landing Page</th>
+                            <th>Engaged Time</th>
+                            <th>Visitor</th>
+                            <th>Started</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+            </div>
+            <div class="an-pager" id="pager" hidden>
+                <span id="pagerInfo"></span>
+                <span class="an-pager-btns">
+                    <button type="button" id="prevPage" class="an-pill an-mini">Previous</button>
+                    <button type="button" id="nextPage" class="an-pill an-mini">Next</button>
+                </span>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts
+{
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <script type="module" src="~/js/admin/analytics-visits.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,32 @@
+@model NewsArticleFormModel
+@{
+    ViewData["Title"] = "Edit Insight";
+}
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Edit Insight: @Model.Title</h2>
+            <p class="admin-card-subtitle">Update article body, images, date, and SEO metadata.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-area="Admin" asp-controller="Insights" asp-action="Index" class="btn-admin-secondary">Back to List</a>
+        </div>
+    </div>
+    <form asp-area="Admin" asp-controller="Insights" asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <partial name="~/Areas/Admin/Views/Insights/_InsightsFormFields.cshtml" model="Model" />
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4 pt-3 border-top">
+            <div class="d-flex flex-wrap align-items-center gap-4">
+                <label class="admin-checkbox-label mb-0"><input asp-for="IsActive" type="checkbox" /> <span>Active</span></label>
+            </div>
+            <div class="d-flex gap-2">
+                <a asp-area="Admin" asp-controller="Insights" asp-action="Index" class="btn-admin-secondary">Cancel</a>
+                <button type="submit" class="btn-admin-primary">Save Changes</button>
+            </div>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <script>document.addEventListener("DOMContentLoaded", function () { initSlugPreview("#insightTitle", "#insightSlug", "#insightSlugPreview"); });</script>
+}

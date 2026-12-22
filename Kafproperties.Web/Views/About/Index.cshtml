@@ -1,0 +1,195 @@
+@model AboutPublicPageDto
+@{
+    var isArabic = Model.IsArabic;
+    var assetBase = isArabic ? "/ar/assests" : "/en/assets";
+
+    string L(string? en, string? ar) => isArabic && !string.IsNullOrWhiteSpace(ar) ? ar! : (en ?? string.Empty);
+
+    var banner = Model.PageBanner;
+    var bannerBg = !string.IsNullOrWhiteSpace(banner?.BannerImagePath)
+        ? banner!.BannerImagePath!
+        : $"{assetBase}/images/kaf/inside-banner.jpg";
+    var bannerTitle = L(banner?.BannerTitle, banner?.BannerTitleAr);
+    if (string.IsNullOrWhiteSpace(bannerTitle)) bannerTitle = isArabic ? "عن كاف العقارية" : "About KAF";
+    var breadcrumbCurrent = L(banner?.BreadcrumbLabel, banner?.BreadcrumbLabelAr);
+    if (string.IsNullOrWhiteSpace(breadcrumbCurrent)) breadcrumbCurrent = isArabic ? "من نحن" : "About Us";
+
+    var overview = Model.Overview;
+    var showOverview = overview != null && overview.IsActive;
+    var hasCompanyProfile = showOverview && (
+        !string.IsNullOrWhiteSpace(overview!.Title) ||
+        !string.IsNullOrWhiteSpace(overview.TitleAr) ||
+        !string.IsNullOrWhiteSpace(overview.Description) ||
+        !string.IsNullOrWhiteSpace(overview.DescriptionAr) ||
+        !string.IsNullOrWhiteSpace(overview.ImagePath));
+    var hasOurPresence = showOverview && (
+        !string.IsNullOrWhiteSpace(overview!.PresenceTitle) ||
+        !string.IsNullOrWhiteSpace(overview.PresenceTitleAr) ||
+        !string.IsNullOrWhiteSpace(overview.PresenceDescription) ||
+        !string.IsNullOrWhiteSpace(overview.PresenceDescriptionAr) ||
+        !string.IsNullOrWhiteSpace(overview.PresenceImagePath));
+    var hasRegionalPresence = Model.PresenceItems.Count > 0;
+    var hasAnyContent = hasCompanyProfile || hasOurPresence || hasRegionalPresence;
+}
+
+<!-- start page title section -->
+<section class="wow animate__fadeIn parallax" data-parallax-background-ratio="0.5" style="background-image:url('@bannerBg');">
+    <div class="opacity-medium bg-extra-dark-gray"></div>
+    <div class="container position-relative">
+        <div class="row">
+            <div class="col-12 extra-small-screen page-title-large d-flex flex-column justify-content-center text-center">
+                <h1 class="text-white-2 alt-font font-weight-600 letter-spacing-minus-1 margin-15px-bottom">@bannerTitle</h1>
+                <div class="breadcrumb alt-font text-small justify-content-center sm-margin-10px-top">
+                    <ul class="text-center">
+                        <li><a href="@(isArabic ? "/ar" : "/")" class="text-dark-gray">@(isArabic ? "الرئيسية" : "Home")</a></li>
+                        <li>@breadcrumbCurrent</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- end page title section -->
+
+@if (!hasAnyContent)
+{
+    <section class="wow animate__fadeIn bg-light-gray padding-100px-tb text-center">
+        <div class="container">
+           
+            <p class="text-medium-gray mx-auto mb-4" style="max-width: 560px;">
+                @(isArabic
+                    ? "لم يتم إضافة محتوى صفحة من نحن بعد. يرجى تحديث المحتوى من لوحة التحكم."
+                    : "About page content has not been added yet.")
+            </p>
+         
+        </div>
+    </section>
+}
+else
+{
+    @if (hasCompanyProfile)
+    {
+        var sectionLabel = L(overview!.SectionLabel, overview.SectionLabelAr);
+        var title = L(overview.Title, overview.TitleAr);
+        var description = RichHtmlHelper.Normalize(L(overview.Description, overview.DescriptionAr));
+
+        <!-- start story section -->
+        <section class="wow animate__fadeIn insidediv">
+            <div class="container">
+                <div class="row align-items-center">
+                    @if (!string.IsNullOrWhiteSpace(overview.ImagePath))
+                    {
+                        <div class="col-12 col-lg-6 col-md-12 text-center md-margin-30px-bottom wow animate__fadeInLeft">
+                            <img src="@overview.ImagePath" alt="@(overview.ImageAltText ?? title)" class="w-100" />
+                        </div>
+                    }
+                    <div class="col-12 @(string.IsNullOrWhiteSpace(overview.ImagePath) ? "col-lg-12" : "col-lg-6") col-md-12 text-center text-md-@(isArabic ? "end" : "start") padding-four-lr lg-padding-four-lr md-padding-15px-lr wow animate__fadeInRight aboutdiv" data-wow-delay="0.2s">
+                        @if (!string.IsNullOrWhiteSpace(sectionLabel))
+                        {
+                            <span class="text-deep-pink alt-font margin-10px-bottom d-inline-block text-medium">@sectionLabel</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(title))
+                        {
+                            <h5 class="alt-font font-weight-700 text-extra-dark-gray margin-15px-bottom text-uppercase">@title</h5>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(description))
+                        {
+                            <div class="w-100">@Html.Raw(description)</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- end story section -->
+    }
+
+    @if (hasOurPresence)
+    {
+        var presenceTitle = L(overview!.PresenceTitle, overview.PresenceTitleAr);
+        var presenceDesc = RichHtmlHelper.Normalize(L(overview.PresenceDescription, overview.PresenceDescriptionAr));
+
+        <!-- start feature box section -->
+        <section class="p-0 wow animate__fadeIn bg-light-gray">
+            <div class="container-fluid">
+                <div class="row row-cols-1 row-cols-lg-2 presencediv">
+                    <div class="col padding-four-tb padding-four-half-lr lg-padding-50px-tb md-padding-70px-tb md-padding-15px-lr wow animate__fadeInRight">
+                        <div class="row justify-content-center m-0">
+                            <div class="col-12 col-md-12 col-sm-8 margin-four-bottom lg-margin-six-bottom md-margin-40px-bottom sm-margin-30px-bottom sm-no-padding-lr text-center text-md-@(isArabic ? "end" : "start")">
+                                @if (!string.IsNullOrWhiteSpace(presenceTitle))
+                                {
+                                    <h5 class="alt-font text-extra-dark-gray text-center text-lg-@(isArabic ? "end" : "start") text-uppercase font-weight-700 md-w-70 mx-auto mx-lg-0 md-no-margin-bottom sm-w-100">@presenceTitle</h5>
+                                }
+                            </div>
+                        </div>
+                        <div class="row row-cols-1 justify-content-center m-0">
+                            <div class="col margin-six-bottom md-margin-40px-bottom last-paragraph-no-margin text-center text-md-@(isArabic ? "end" : "start") aboutdiv">
+                                @if (!string.IsNullOrWhiteSpace(presenceDesc))
+                                {
+                                    <div class="w-100 sm-w-100">@Html.Raw(presenceDesc)</div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(overview.PresenceImagePath))
+                    {
+                        <div class="col cover-background md-h-500px sm-h-350px wow animate__fadeInLeft" style="background-image:url('@overview.PresenceImagePath');" role="img" aria-label="@(overview.PresenceImageAltText ?? presenceTitle)">
+                            <div class="h-sm-400px"></div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+        <!-- end feature box section -->
+    }
+
+    @if (hasRegionalPresence)
+    {
+        var regionalTitle = L(overview?.RegionalSectionTitle, overview?.RegionalSectionTitleAr);
+        if (string.IsNullOrWhiteSpace(regionalTitle)) regionalTitle = isArabic ? "التواجد الإقليمي" : "Regional Presence";
+
+        <!-- start interactive banners style 01 section -->
+        <section class="wow animate__fadeIn">
+            <div class="container position-relative">
+                <div class="row justify-content-center">
+                    <div class="col-12 col-lg-12 text-center margin-40px-bottom sm-margin-40px-bottom">
+                        <div class="position-relative overflow-hidden w-100">
+                            <h5 class="alt-font text-extra-dark-gray text-center text-uppercase font-weight-700 md-w-70 mx-auto mx-lg-0 md-no-margin-bottom sm-w-100">@regionalTitle</h5>
+                        </div>
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    @for (var i = 0; i < Model.PresenceItems.Count; i++)
+                    {
+                        var item = Model.PresenceItems[i];
+                        var itemTitle = L(item.Title, item.TitleAr);
+                        var itemDesc = L(item.Description, item.DescriptionAr);
+                        var delay = i == 0 ? "" : $"data-wow-delay=\"{(i * 0.2):0.0}s\"";
+
+                        <div class="col-12 col-lg-3 col-md-6 col-sm-8 md-margin-30px-bottom xs-margin-15px-bottom wow animate__fadeInUp" @Html.Raw(delay)>
+                            <div class="feature-box-16 sm-w-100">
+                                @if (!string.IsNullOrWhiteSpace(item.ImagePath))
+                                {
+                                    <img src="@item.ImagePath" alt="@(item.ImageAltText ?? itemTitle)" />
+                                }
+                                <div class="feature-box-content text-center text-white-2">
+                                    <div class="opacity-full-dark bg-extra-dark-gray"></div>
+                                    <div class="d-table h-100 w-100 position-relative">
+                                        <div class="align-middle d-table-cell padding-15px-lr padding-20px-tb">
+                                            <div class="text-white-2 alt-font text-medium margin-15px-bottom">@itemTitle</div>
+                                            @if (!string.IsNullOrWhiteSpace(itemDesc))
+                                            {
+                                                <p class="w-85 mx-auto text-extra-light-gray m-0">@itemDesc</p>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+        <!-- end interactive banners style 01 section -->
+    }
+}

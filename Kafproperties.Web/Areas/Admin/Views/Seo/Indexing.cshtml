@@ -1,0 +1,70 @@
+@using Kafproperties.Web.Helpers
+@using Kafproperties.Domain.Entities
+@model List<PublicPage>
+@{
+    ViewData["Title"] = "Sitemap & Indexing";
+    var rules = (Dictionary<string, SeoPageRule>)ViewBag.Rules;
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="~/admin/css/analytics.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/admin/css/seo.css" asp-append-version="true" />
+}
+
+<div class="an seo" id="seoIndexing">
+    @Html.AntiForgeryToken()
+
+    <section class="an-card" style="margin-bottom: 1.25rem;">
+        <div class="an-toolbar">
+            <input id="idxSearch" class="seo-search" type="search" placeholder="Search pages..." autocomplete="off" />
+            <a class="btn-admin-secondary" href="/sitemap.xml" target="_blank" rel="noopener"><i class="ri-external-link-line"></i> Open sitemap.xml</a>
+        </div>
+        <div class="an-table-wrap">
+            <table class="an-table admin-table seo-table seo-index">
+                <thead>
+                    <tr>
+                        <th>Page</th>
+                        <th>Kind</th>
+                        <th>In Sitemap</th>
+                        <th>Index in Search</th>
+                        <th>Canonical Override</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var p in Model)
+                {
+                    rules.TryGetValue(SeoSettingsService.Normalize(p.Path), out var rule);
+                    var noIndex = rule?.NoIndex == true;
+                    var inSitemap = !noIndex && rule?.ExcludeFromSitemap != true;
+                    <tr data-path="@p.Path" data-search="@((p.Title + " " + p.Path).ToLowerInvariant())">
+                        <td><b>@p.Title</b><br /><a href="@p.Path" target="_blank" rel="noopener"><small>@p.Path</small></a></td>
+                        <td>@p.Section</td>
+                        <td><label class="seo-switch"><input type="checkbox" data-f="sitemap" @(inSitemap ? "checked" : "") @(noIndex ? "disabled" : "") aria-label="In sitemap" /><span></span></label></td>
+                        <td><label class="seo-switch"><input type="checkbox" data-f="index" @(noIndex ? "" : "checked") aria-label="Show in search" /><span></span></label></td>
+                        <td><input type="text" data-f="canonical" value="@rule?.CanonicalUrl" placeholder="Default (self)" maxlength="500" aria-label="Canonical address" /></td>
+                        <td><span class="seo-rowmsg" data-role="msg" role="status"></span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="an-card">
+        <h2>Extra Sitemap Paths</h2>
+        <form asp-area="Admin" method="post" asp-action="SitemapExtra" class="seo-form">
+            @Html.AntiForgeryToken()
+            <div class="seo-field">
+                <textarea name="extra" rows="5" class="seo-mono" spellcheck="false" placeholder="/ar&#10;/ar/about" aria-label="Extra addresses">@ViewBag.Extra</textarea>
+            </div>
+            <div class="seo-actions"><button type="submit" class="btn-admin-primary"><i class="ri-save-line"></i> Save</button></div>
+        </form>
+    </section>
+</div>
+
+@section Scripts
+{
+    <script src="~/admin/js/seo-indexing.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,94 @@
+@using Kafproperties.Application.DTOs.Social
+@using Kafproperties.Infrastructure.Services
+@model Dictionary<string, string>
+@{
+    ViewData["Title"] = "Social Defaults & Platforms";
+    string V(string key) => Model.TryGetValue(key, out var v) ? v : string.Empty;
+    var hasSecret = (bool)ViewBag.HasSecret;
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="~/admin/css/analytics.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/admin/css/seo.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/admin/css/social.css" asp-append-version="true" />
+}
+
+<div class="an seo" id="social">
+    @Html.AntiForgeryToken()
+
+    <div class="an-head">
+        <p class="an-sub">Configure fallback share image, Open Graph site name, X handle, and platform validators.</p>
+    </div>
+
+    <div class="an-grid an-row-2" style="grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));">
+        <section class="an-card">
+            <h2>Default Share Image</h2>
+            <p class="an-sub" style="margin-bottom: 1rem;">
+                Displayed when a page has no custom social preview image uploaded.
+            </p>
+            <partial name="_SocialUpload" model='new SocialUploadVm(SocialService.DefaultImageKey, "Fallback preview image", V(SocialSetting.OgDefaultImage), 0, 0)' />
+        </section>
+
+        <section class="an-card">
+            <h2>Platform Validators</h2>
+            <p class="an-sub" style="margin-bottom: 1rem;">
+                Purge cached social previews or validate Open Graph &amp; Twitter Card tags using official platform debuggers:
+            </p>
+            <ul class="soc-links" style="list-style: none;">
+                <li><a href="https://developers.facebook.com/tools/debug/" target="_blank" rel="noopener" class="btn-admin-secondary"><i class="ri-external-link-line"></i> Facebook Sharing Debugger</a></li>
+                <li><a href="https://www.linkedin.com/post-inspector/" target="_blank" rel="noopener" class="btn-admin-secondary"><i class="ri-external-link-line"></i> LinkedIn Post Inspector</a></li>
+                <li><a href="https://t.me/WebpageBot" target="_blank" rel="noopener" class="btn-admin-secondary"><i class="ri-external-link-line"></i> Telegram @@WebpageBot</a></li>
+                <li><a href="https://cards-dev.twitter.com/validator" target="_blank" rel="noopener" class="btn-admin-secondary"><i class="ri-external-link-line"></i> X / Twitter Card Validator</a></li>
+            </ul>
+        </section>
+    </div>
+
+    <form asp-area="Admin" method="post" asp-action="Settings" class="an-grid an-row-2" style="grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));">
+        @Html.AntiForgeryToken()
+        <section class="an-card">
+            <h2>Site Identity</h2>
+            <div class="seo-form">
+                <div class="seo-field">
+                    <label for="sName">Site Name</label>
+                    <input id="sName" name="siteName" type="text" value="@V(SocialSetting.OgSiteName)" placeholder="KAF Properties" maxlength="100" />
+                </div>
+                <div class="seo-field">
+                    <label for="sX">X (Twitter) Handle</label>
+                    <input id="sX" name="twitter" type="text" value="@V(SocialSetting.TwitterHandle)" placeholder="@@kafproperties" maxlength="16" />
+                </div>
+            </div>
+        </section>
+
+        <section class="an-card">
+            <h2>Facebook Scraper Refresh</h2>
+            <p class="an-sub" style="margin-bottom: 0.9rem;">
+                Optional: add Facebook App credentials to trigger Graph API cache scrapes from the Page Previews tab.
+            </p>
+            <div class="seo-form">
+                <div class="seo-field">
+                    <label for="fId">App ID</label>
+                    <input id="fId" name="appId" type="text" inputmode="numeric" value="@V(SocialSetting.FacebookAppId)" maxlength="30" autocomplete="off" />
+                </div>
+                <div class="seo-field">
+                    <label for="fSecret">
+                        App Secret
+                        @if (hasSecret)
+                        {
+                            <span class="an-tag seo-good">Saved</span>
+                        }
+                    </label>
+                    <input id="fSecret" name="appSecret" type="password" placeholder="@(hasSecret ? "Leave blank to keep existing secret" : "Enter Facebook App Secret")" maxlength="70" autocomplete="new-password" />
+                </div>
+                <div class="seo-actions">
+                    <button type="submit" class="btn-admin-primary"><i class="ri-save-line"></i> Save Defaults</button>
+                </div>
+            </div>
+        </section>
+    </form>
+</div>
+
+@section Scripts
+{
+    <script src="~/admin/js/social.js" asp-append-version="true"></script>
+}

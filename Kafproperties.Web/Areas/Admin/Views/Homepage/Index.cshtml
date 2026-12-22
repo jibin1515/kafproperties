@@ -1,0 +1,427 @@
+@model HomeAdminDashboardDto
+@{
+    ViewData["Title"] = "Homepage Management";
+
+    bool IsSecActive(string key) => Model.SectionActiveStates.TryGetValue(key, out var active) ? active : true;
+    var bannerActive = IsSecActive(HomepageSections.Banner);
+    var introActive = IsSecActive(HomepageSections.Intro);
+    var servicesActive = IsSecActive(HomepageSections.Services);
+    var propertiesActive = IsSecActive(HomepageSections.Properties);
+    var newsActive = IsSecActive(HomepageSections.News);
+    var contactActive = IsSecActive(HomepageSections.Contact);
+}
+
+<div class="admin-quick-nav">
+    <a href="#sec-banners" class="admin-quick-chip">1. Hero Banners</a>
+    <a href="#sec-intro" class="admin-quick-chip">2. Company Intro</a>
+    <a href="#sec-services" class="admin-quick-chip">3. Our Services</a>
+    <a href="#sec-properties" class="admin-quick-chip">4. Our Properties</a>
+    <a href="#sec-news" class="admin-quick-chip">5. News &amp; Updates</a>
+    <a href="#sec-contact" class="admin-quick-chip">6. Feedback &amp; Map</a>
+</div>
+
+@Html.AntiForgeryToken()
+
+<!-- 1. HERO BANNERS & SIDE PANEL -->
+<section id="sec-banners" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = HomepageSections.Banner,
+        Order = 1,
+        Title = "Hero Banner Slider & Side Panel",
+        Subtitle = "Manage full-height hero slides (video/image, headline, subtitle, button) and the side strip tagline/logo.",
+        IsActive = bannerActive,
+        ActionUrl = Url.Action("CreateBanner", "Homepage", new { area = "Admin" }),
+        ActionLabel = "+ Add Banner"
+    }' />
+
+    @if (Model.Banners.Count == 0)
+    {
+        <div class="admin-empty-state mb-4">No hero banners created yet. Click <strong>+ Add Banner</strong> to add your first hero slide.</div>
+    }
+    else
+    {
+        <div class="table-responsive mb-4">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 48px;"></th>
+                        <th style="width: 72px;">Order</th>
+                        <th>Preview</th>
+                        <th>Type</th>
+                        <th>Title (EN)</th>
+                        <th>Button Link</th>
+                        <th>Status</th>
+                        <th>Options</th>
+                    </tr>
+                </thead>
+                <tbody id="bannerTableBody">
+                    @foreach (var b in Model.Banners)
+                    {
+                        var isVid = string.Equals(b.MediaType, "Video", StringComparison.OrdinalIgnoreCase);
+                        <tr data-id="@b.Id">
+                            <td class="drag-handle-cell" title="Drag to swap order">
+                                <span class="drag-handle-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="9" cy="6" r="1.75"></circle><circle cx="15" cy="6" r="1.75"></circle>
+                                        <circle cx="9" cy="12" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle>
+                                        <circle cx="9" cy="18" r="1.75"></circle><circle cx="15" cy="18" r="1.75"></circle>
+                                    </svg>
+                                </span>
+                            </td>
+                            <td><span class="order-badge">@b.DisplayOrder</span></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(b.MediaPath))
+                                {
+                                    if (isVid)
+                                    {
+                                        <span class="lang-tag ar">VIDEO</span>
+                                    }
+                                    else
+                                    {
+                                        <img src="@b.MediaPath" alt="@b.MediaAltText" class="table-thumb" />
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-secondary small">No media</span>
+                                }
+                            </td>
+                            <td>@b.MediaType</td>
+                            <td>@(string.IsNullOrWhiteSpace(b.Title) ? "Untitled Slide" : b.Title)</td>
+                            <td><code>@(string.IsNullOrWhiteSpace(b.ButtonLink) ? "-" : b.ButtonLink)</code></td>
+                            <td>
+                                <span class="status-pill @(b.IsActive ? "active" : "inactive")">
+                                    @(b.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <td class="table-actions-cell">
+                                <partial name="_TableRowActions" model='new TableRowActionsModel { Id = b.Id, EditAction = "EditBanner", DeleteAction = "DeleteBanner" }' />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <hr class="my-4" />
+    <h3 class="h6 fw-bold mb-3">Hero Side Panel Branding &amp; Tagline</h3>
+    <form asp-area="Admin" asp-controller="Homepage" asp-action="SaveHeroSetting" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="admin-form-label">Hero Tagline <span class="lang-tag en">EN</span></label>
+                <textarea name="Tagline" rows="4" class="admin-textarea" placeholder="Building&#10;Dreams&#10;Creating&#10;Futures">@Model.HeroSetting?.Tagline</textarea>
+                <div class="small text-secondary mt-1">Press Enter to place each phrase on its own line.</div>
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Hero Tagline <span class="lang-tag ar">AR</span></label>
+                <textarea name="TaglineAr" rows="4" class="admin-textarea dir-rtl">@Model.HeroSetting?.TaglineAr</textarea>
+            </div>
+            <div class="col-md-6">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "Hero Side Panel Logo (Optional Override)",
+                    FileInputName = "LogoFile",
+                    FileInputId = "heroLogoFile",
+                    PreviewContainerId = "heroLogoPreviewBox",
+                    PreviewImgId = "heroLogoPreviewImg",
+                    RemoveButtonId = "heroLogoRemoveBtn",
+                    RemoveInputName = "RemoveLogo",
+                    RemoveInputId = "heroLogoRemoveInput",
+                    ExistingPath = Model.HeroSetting?.LogoPath,
+                    IsSingleImageStandard = true,
+                    HelpText = "Defaults to the KAF Properties logo if left blank."
+                }' />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Logo Alt Text</label>
+                <input type="text" name="LogoAltText" class="admin-input" value="@Model.HeroSetting?.LogoAltText" placeholder="KAF Properties" />
+            </div>
+        </div>
+        <div class="d-flex justify-content-end mt-2">
+            <button type="submit" class="btn-admin-primary">Save Hero Side Branding</button>
+        </div>
+    </form>
+</section>
+
+<!-- 2. COMPANY INTRO SECTION -->
+<section id="sec-intro" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = HomepageSections.Intro,
+        Order = 2,
+        Title = "Company Intro Section",
+        Subtitle = "Homepage editorial overview text displayed below the hero slider (#why).",
+        IsActive = introActive
+    }' />
+
+    <form asp-area="Admin" asp-controller="Homepage" asp-action="SaveIntro" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="IsActive" value="@(introActive ? "true" : "false")" />
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="admin-form-label">Heading <span class="lang-tag en">EN</span></label>
+                <input type="text" name="Title" class="admin-input" value="@Model.Intro?.Title" placeholder="Shaping Skyline, Building Trust" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Heading <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="TitleAr" class="admin-input dir-rtl" value="@Model.Intro?.TitleAr" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Description <span class="lang-tag en">EN</span></label>
+                <textarea name="Description" class="admin-textarea" data-clean-rte="true">@Model.Intro?.Description</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Description <span class="lang-tag ar">AR</span></label>
+                <textarea name="DescriptionAr" class="admin-textarea dir-rtl" data-clean-rte="true">@Model.Intro?.DescriptionAr</textarea>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end mt-3">
+            <button type="submit" class="btn-admin-primary">Save Intro Section</button>
+        </div>
+    </form>
+</section>
+
+<!-- 3. OUR SERVICES SECTION -->
+<section id="sec-services" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = HomepageSections.Services,
+        Order = 3,
+        Title = "Our Services Section",
+        Subtitle = "Dual-image highlight layout, overview text, and CTA linking to Services.",
+        IsActive = servicesActive
+    }' />
+
+    <div class="origin-module-banner mb-3">
+        <span><strong>@Model.ActiveServicesCount</strong> active service(s) in catalog (shown in navigation dropdown &amp; services pages).</span>
+        <a asp-area="Admin" asp-controller="Services" asp-action="Index" class="btn-admin-secondary">Manage Origin Services</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Homepage" asp-action="SaveServiceSection" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="IsActive" value="@(servicesActive ? "true" : "false")" />
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="admin-form-label">Side Strip Label <span class="lang-tag en">EN</span></label>
+                <textarea name="SidePanelTitle" rows="2" class="admin-textarea" placeholder="Our&#10;Services">@Model.ServiceSection?.SidePanelTitle</textarea>
+                <div class="small text-secondary mt-1">Press Enter for line breaks.</div>
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Side Strip Label <span class="lang-tag ar">AR</span></label>
+                <textarea name="SidePanelTitleAr" rows="2" class="admin-textarea dir-rtl">@Model.ServiceSection?.SidePanelTitleAr</textarea>
+            </div>
+
+            <div class="col-md-6">
+                <label class="admin-form-label">Heading <span class="lang-tag en">EN</span></label>
+                <input type="text" name="Title" class="admin-input" value="@Model.ServiceSection?.Title" placeholder="Our Services" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Heading <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="TitleAr" class="admin-input dir-rtl" value="@Model.ServiceSection?.TitleAr" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="admin-form-label">Description <span class="lang-tag en">EN</span></label>
+                <textarea name="Description" class="admin-textarea" data-clean-rte="true">@Model.ServiceSection?.Description</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Description <span class="lang-tag ar">AR</span></label>
+                <textarea name="DescriptionAr" class="admin-textarea dir-rtl" data-clean-rte="true">@Model.ServiceSection?.DescriptionAr</textarea>
+            </div>
+
+            <div class="col-md-6">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "Left Feature Image",
+                    FileInputName = "Image1File",
+                    FileInputId = "svcImage1File",
+                    PreviewContainerId = "svcImage1PreviewBox",
+                    PreviewImgId = "svcImage1PreviewImg",
+                    RemoveButtonId = "svcImage1RemoveBtn",
+                    RemoveInputName = "RemoveImage1",
+                    RemoveInputId = "svcImage1RemoveInput",
+                    ExistingPath = Model.ServiceSection?.Image1Path
+                }' />
+                <label class="admin-form-label">Image 1 Alt Text</label>
+                <input type="text" name="Image1AltText" class="admin-input" value="@Model.ServiceSection?.Image1AltText" />
+            </div>
+
+            <div class="col-md-6">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "Right Feature Image",
+                    FileInputName = "Image2File",
+                    FileInputId = "svcImage2File",
+                    PreviewContainerId = "svcImage2PreviewBox",
+                    PreviewImgId = "svcImage2PreviewImg",
+                    RemoveButtonId = "svcImage2RemoveBtn",
+                    RemoveInputName = "RemoveImage2",
+                    RemoveInputId = "svcImage2RemoveInput",
+                    ExistingPath = Model.ServiceSection?.Image2Path
+                }' />
+                <label class="admin-form-label">Image 2 Alt Text</label>
+                <input type="text" name="Image2AltText" class="admin-input" value="@Model.ServiceSection?.Image2AltText" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="admin-form-label">Button Text <span class="lang-tag en">EN</span></label>
+                <input type="text" name="ButtonText" class="admin-input" value="@Model.ServiceSection?.ButtonText" placeholder="See More" />
+            </div>
+            <div class="col-md-4">
+                <label class="admin-form-label">Button Text <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="ButtonTextAr" class="admin-input dir-rtl" value="@Model.ServiceSection?.ButtonTextAr" />
+            </div>
+            <div class="col-md-4">
+                <label class="admin-form-label">Button URL</label>
+                <input type="text" name="ButtonLink" class="admin-input" value="@Model.ServiceSection?.ButtonLink" placeholder="/services" />
+            </div>
+        </div>
+        <div class="d-flex justify-content-end mt-3">
+            <button type="submit" class="btn-admin-primary">Save Services Section</button>
+        </div>
+    </form>
+</section>
+
+<!-- 4. OUR PROPERTIES SECTION -->
+<section id="sec-properties" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = HomepageSections.Properties,
+        Order = 4,
+        Title = "Our Properties Section",
+        Subtitle = "Homepage header and portfolio slider sourced from the Properties module.",
+        IsActive = propertiesActive
+    }' />
+
+    <div class="origin-module-banner mb-3">
+        <span><strong>@Model.ActivePropertiesCount</strong> active property/properties marked Show On Home.</span>
+        <a asp-area="Admin" asp-controller="Properties" asp-action="Index" class="btn-admin-secondary">Manage Origin Properties</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Homepage" asp-action="SavePropertySection" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="IsActive" value="@(propertiesActive ? "true" : "false")" />
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="admin-form-label">Side Strip Label <span class="lang-tag en">EN</span></label>
+                <textarea name="SidePanelTitle" rows="2" class="admin-textarea" placeholder="Properties">@Model.PropertySection?.SidePanelTitle</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Side Strip Label <span class="lang-tag ar">AR</span></label>
+                <textarea name="SidePanelTitleAr" rows="2" class="admin-textarea dir-rtl">@Model.PropertySection?.SidePanelTitleAr</textarea>
+            </div>
+
+            <div class="col-md-6">
+                <label class="admin-form-label">Side Strip Locations <span class="lang-tag en">EN</span></label>
+                <textarea name="SidePanelLocations" rows="4" class="admin-textarea" placeholder="Kuwait&#10;MENA Region&#10;Europe &amp; US&#10;Investments">@Model.PropertySection?.SidePanelLocations</textarea>
+                <div class="small text-secondary mt-1">Put each location on a new line (or separate with <code>|</code>).</div>
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Side Strip Locations <span class="lang-tag ar">AR</span></label>
+                <textarea name="SidePanelLocationsAr" rows="4" class="admin-textarea dir-rtl">@Model.PropertySection?.SidePanelLocationsAr</textarea>
+            </div>
+
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Heading <span class="lang-tag en">EN</span></label>
+                <input type="text" name="Title" class="admin-input" value="@Model.PropertySection?.Title" placeholder="Our Properties" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Heading <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="TitleAr" class="admin-input dir-rtl" value="@Model.PropertySection?.TitleAr" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="admin-form-label">Intro Description <span class="lang-tag en">EN</span></label>
+                <textarea name="Description" class="admin-textarea" data-clean-rte="true">@Model.PropertySection?.Description</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Intro Description <span class="lang-tag ar">AR</span></label>
+                <textarea name="DescriptionAr" class="admin-textarea dir-rtl" data-clean-rte="true">@Model.PropertySection?.DescriptionAr</textarea>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end mt-3">
+            <button type="submit" class="btn-admin-primary">Save Properties Section</button>
+        </div>
+    </form>
+</section>
+
+<!-- 5. NEWS & UPDATES SECTION -->
+<section id="sec-news" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = HomepageSections.News,
+        Order = 5,
+        Title = "News & Updates Section",
+        Subtitle = "Homepage header and article carousel sourced from News & Updates.",
+        IsActive = newsActive
+    }' />
+
+    <div class="origin-module-banner mb-3">
+        <span><strong>@Model.ActiveNewsCount</strong> active news article(s) marked Show On Home.</span>
+        <a asp-area="Admin" asp-controller="News" asp-action="Index" class="btn-admin-secondary">Manage Origin News</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Homepage" asp-action="SaveNewsSection" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="IsActive" value="@(newsActive ? "true" : "false")" />
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="admin-form-label">Side Strip Label <span class="lang-tag en">EN</span></label>
+                <textarea name="SidePanelTitle" rows="2" class="admin-textarea" placeholder="Latest&#10;News">@Model.NewsSection?.SidePanelTitle</textarea>
+                <div class="small text-secondary mt-1">Press Enter for line breaks.</div>
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Side Strip Label <span class="lang-tag ar">AR</span></label>
+                <textarea name="SidePanelTitleAr" rows="2" class="admin-textarea dir-rtl">@Model.NewsSection?.SidePanelTitleAr</textarea>
+            </div>
+
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Heading <span class="lang-tag en">EN</span></label>
+                <input type="text" name="Title" class="admin-input" value="@Model.NewsSection?.Title" placeholder="News & Updates" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Heading <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="TitleAr" class="admin-input dir-rtl" value="@Model.NewsSection?.TitleAr" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="admin-form-label">Description <span class="lang-tag en">EN</span></label>
+                <textarea name="Description" class="admin-textarea" data-clean-rte="true">@Model.NewsSection?.Description</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Description <span class="lang-tag ar">AR</span></label>
+                <textarea name="DescriptionAr" class="admin-textarea dir-rtl" data-clean-rte="true">@Model.NewsSection?.DescriptionAr</textarea>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end mt-3">
+            <button type="submit" class="btn-admin-primary">Save News Section</button>
+        </div>
+    </form>
+</section>
+
+<!-- 6. FEEDBACK & MAP SECTION -->
+<section id="sec-contact" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = HomepageSections.Contact,
+        Order = 6,
+        Title = "Feedback Form & Map Section",
+        Subtitle = "Map embed URL, homepage inquiry labels, and corporate address are managed from Contact & Footer Settings.",
+        IsActive = contactActive
+    }' />
+
+    <div class="origin-module-banner">
+        <div>
+            <strong>Contact Summary:</strong>
+            @(string.IsNullOrWhiteSpace(Model.ContactSetting?.HomeFormTitle) ? "Not configured yet" : Model.ContactSetting.HomeFormTitle)
+            @if (!string.IsNullOrWhiteSpace(Model.ContactSetting?.Email1))
+            {
+                <span> &middot; @Model.ContactSetting.Email1</span>
+            }
+        </div>
+        <a asp-area="Admin" asp-controller="Contact" asp-action="Index" class="btn-admin-secondary">Configure Contact &amp; Footer</a>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            initSwapSortableTable("#bannerTableBody", "/Admin/Homepage/UpdateBannerOrders");
+            bindSectionToggles("/Admin/Homepage/ToggleSection");
+        });
+    </script>
+}

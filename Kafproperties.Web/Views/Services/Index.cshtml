@@ -1,0 +1,119 @@
+@model ServicePublicIndexDto
+@{
+    var isArabic = Model.IsArabic;
+    var prefix = isArabic ? "/ar" : "";
+
+    string L(string? en, string? ar) => isArabic && !string.IsNullOrWhiteSpace(ar) ? ar! : (en ?? string.Empty);
+
+    var banner = Model.PageBanner;
+    var hasBannerImage = !string.IsNullOrWhiteSpace(banner?.BannerImagePath);
+    var bannerTitle = L(banner?.BannerTitle, banner?.BannerTitleAr);
+    var breadcrumbCurrent = L(banner?.BreadcrumbLabel, banner?.BreadcrumbLabelAr);
+}
+
+<!-- start page title section -->
+@if (hasBannerImage || !string.IsNullOrWhiteSpace(bannerTitle) || !string.IsNullOrWhiteSpace(breadcrumbCurrent))
+{
+    <section class="wow animate__fadeIn @(hasBannerImage ? "parallax" : "bg-extra-dark-gray")"
+             @(hasBannerImage ? Html.Raw($"data-parallax-background-ratio=\"0.5\" style=\"background-image:url('{banner!.BannerImagePath}');\"") : Html.Raw(string.Empty))>
+        @if (hasBannerImage)
+        {
+            <div class="opacity-medium bg-extra-dark-gray"></div>
+        }
+        <div class="container position-relative">
+            <div class="row">
+                <div class="col-12 extra-small-screen page-title-large d-flex flex-column justify-content-center text-center">
+                    @if (!string.IsNullOrWhiteSpace(bannerTitle))
+                    {
+                        <h1 class="text-white-2 alt-font font-weight-600 letter-spacing-minus-1 margin-15px-bottom">@bannerTitle</h1>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(breadcrumbCurrent))
+                    {
+                        <div class="breadcrumb alt-font text-small justify-content-center sm-margin-10px-top">
+                            <ul class="text-center">
+                                <li><a href="@(isArabic ? "/ar" : "/")" class="text-dark-gray">@(isArabic ? "الرئيسية" : "Home")</a></li>
+                                <li>@breadcrumbCurrent</li>
+                            </ul>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+}
+<!-- end page title section -->
+
+@if (Model.Services.Count == 0)
+{
+    <section class="wow animate__fadeIn bg-light-gray padding-100px-tb text-center">
+        <div class="container">
+           
+            <p class="text-medium-gray mx-auto mb-4" style="max-width: 560px;">
+                @(isArabic
+                    ? "لم يتم إضافة أي خدمات بعد. يرجى إضافة الخدمات من لوحة التحكم."
+                    : "No services have been added yet.")
+            </p>
+         
+        </div>
+    </section>
+}
+else
+{
+    <!-- start services grid section -->
+    <section class="wow animate__fadeIn">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-12 blog-content">
+                    <ul class="blog-grid blog-wrapper grid grid-loading grid-3col xl-grid-3col lg-grid-3col md-grid-2col sm-grid-2col xs-grid-1col hover-option4 blog-post-style3 gutter-extra-large">
+                        <li class="grid-sizer"></li>
+                        @for (var i = 0; i < Model.Services.Count; i++)
+                        {
+                            var service = Model.Services[i];
+                            var title = L(service.Title, service.TitleAr);
+                            var shortDesc = RichHtmlHelper.Normalize(L(service.ShortDescription, service.ShortDescriptionAr));
+                            var buttonText = L(service.ButtonText, service.ButtonTextAr);
+                            if (string.IsNullOrWhiteSpace(buttonText))
+                            {
+                                buttonText = isArabic ? "اكتشف المزيد" : "Discover More";
+                            }
+                            var detailUrl = $"{prefix}/services/{service.PageUrl}";
+                            var delayStep = i % 3;
+                            var delayAttr = delayStep == 0 ? "" : $"data-wow-delay=\"{(delayStep * 0.2):0.0}s\"";
+
+                            <!-- start service item -->
+                            <li class="grid-item last-paragraph-no-margin text-center text-sm-@(isArabic ? "end" : "start") wow animate__fadeInUp" @Html.Raw(delayAttr)>
+                                <div class="blog-post bg-light-gray">
+                                    @if (!string.IsNullOrWhiteSpace(service.CardImagePath))
+                                    {
+                                        <div class="blog-post-images overflow-hidden position-relative">
+                                            <a href="@detailUrl">
+                                                <img src="@service.CardImagePath" alt="@(service.CardImageAltText ?? title)" />
+                                                <div class="blog-hover-icon"><span class="text-extra-large font-weight-300">+</span></div>
+                                            </a>
+                                        </div>
+                                    }
+                                    <div class="post-details padding-40px-all md-padding-20px-all">
+                                        @if (!string.IsNullOrWhiteSpace(title))
+                                        {
+                                            <a href="@detailUrl" class="alt-font post-title text-large text-uppercase font-weight-600 text-extra-dark-gray w-100 d-block lg-w-100 margin-15px-bottom">@title</a>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(shortDesc))
+                                        {
+                                            <div>@Html.Raw(shortDesc)</div>
+                                        }
+                                        <div class="separator-line-horrizontal-full bg-medium-gray margin-20px-tb"></div>
+                                        <div class="author">
+                                            <a href="@detailUrl" class="btn btn-small btn-dark-gray">@buttonText</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                            <!-- end service item -->
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- end services grid section -->
+}

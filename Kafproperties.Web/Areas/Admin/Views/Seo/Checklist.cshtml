@@ -1,0 +1,91 @@
+@using Kafproperties.Web.Areas.Admin.Services
+@model ChecklistResult?
+@{
+    ViewData["Title"] = "SEO Checklist";
+    string Chip(CheckStatus s) => s switch { CheckStatus.Pass => "chk-pass", CheckStatus.Warn => "chk-warn", CheckStatus.Fail => "chk-fail", _ => "chk-manual" };
+    string Label(CheckStatus s) => s switch { CheckStatus.Pass => "Pass", CheckStatus.Warn => "Improve", CheckStatus.Fail => "Fix", _ => "Check manually" };
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="~/admin/css/analytics.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/admin/css/seo.css" asp-append-version="true" />
+}
+
+<div class="an seo" id="checklist">
+    <section class="an-card chk-run" style="margin-bottom: 1.25rem;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-2">
+            <div>
+                <h2 style="margin:0 0 4px;">Technical SEO Diagnostic</h2>
+                <p class="an-sub">Crawls your live site pages, metadata, internal links, and crawler files.</p>
+            </div>
+            <form asp-area="Admin" method="post" asp-action="ChecklistRun" id="chkForm">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-admin-primary" id="chkBtn">@(Model == null ? "Run check" : "Run again")</button>
+                <span class="chk-wait" id="chkWait" hidden>Checking pages, about 10–15 seconds...</span>
+            </form>
+        </div>
+        @if (Model != null)
+        {
+            var counts = Model.Items.GroupBy(i => i.Status).ToDictionary(g => g.Key, g => g.Count());
+            <div class="chk-summary">
+                <span class="chk-chip chk-pass">@counts.GetValueOrDefault(CheckStatus.Pass) Pass</span>
+                <span class="chk-chip chk-warn">@counts.GetValueOrDefault(CheckStatus.Warn) Improve</span>
+                <span class="chk-chip chk-fail">@counts.GetValueOrDefault(CheckStatus.Fail) Fix</span>
+                <span class="chk-chip chk-manual">@counts.GetValueOrDefault(CheckStatus.Manual) Check manually</span>
+                <span class="chk-meta">@Model.Pages pages and @Model.Links links scanned on @Model.Host in @Model.Seconds s</span>
+            </div>
+        }
+    </section>
+
+    @if (Model != null)
+    {
+        foreach (var group in Model.Items.GroupBy(i => i.Group))
+        {
+            <section class="an-card" style="margin-bottom: 1.25rem;">
+                <h2>@group.Key <small>@group.Count()</small></h2>
+                <ul class="chk-list">
+                    @foreach (var item in group)
+                    {
+                        <li class="chk-item">
+                            <span class="chk-chip @Chip(item.Status)">@Label(item.Status)</span>
+                            <div class="chk-body">
+                                <div class="chk-name">@item.Name</div>
+                                <div class="chk-summary-text">@item.Summary</div>
+                                @if (item.Details.Count > 0)
+                                {
+                                    <details class="chk-details">
+                                        <summary>@item.Details.Count @(item.Details.Count == 1 ? "detail" : "details")</summary>
+                                        <ul>
+                                            @foreach (var d in item.Details.Take(40)) { <li>@d</li> }
+                                            @if (item.Details.Count > 40) { <li>and @(item.Details.Count - 40) more</li> }
+                                        </ul>
+                                    </details>
+                                }
+                            </div>
+                            @if (item.FixController != null && item.Status != CheckStatus.Pass)
+                            {
+                                <a asp-area="Admin" class="btn-admin-secondary" style="padding: 6px 14px;" asp-controller="@item.FixController" asp-action="@item.FixAction">Open</a>
+                            }
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    }
+</div>
+
+@section Scripts
+{
+    <script>
+        var f = document.getElementById("chkForm");
+        if (f) {
+            f.addEventListener("submit", function () {
+                var btn = document.getElementById("chkBtn");
+                var wait = document.getElementById("chkWait");
+                if (btn) btn.disabled = true;
+                if (wait) wait.hidden = false;
+            });
+        }
+    </script>
+}

@@ -1,0 +1,26 @@
+@model ServiceFormModel
+@{ ViewData["Title"] = "Edit Service"; }
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Edit Service: @Model.Title</h2>
+            <p class="admin-card-subtitle">Update service descriptions, detail images, and metadata.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-area="Admin" asp-action="Features" asp-route-id="@Model.Id" class="btn-admin-secondary">Manage Features</a>
+            <a asp-area="Admin" asp-action="Index" class="btn-admin-secondary">Back to Services</a>
+        </div>
+    </div>
+    <form asp-area="Admin" asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <partial name="_ServiceFormFields" model="Model" />
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a asp-area="Admin" asp-action="Index" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Save Changes</button>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <script>document.addEventListener("DOMContentLoaded", function () { initSlugPreview("#svcTitle", "#svcSlug", "#svcSlugPreview"); });</script>
+}

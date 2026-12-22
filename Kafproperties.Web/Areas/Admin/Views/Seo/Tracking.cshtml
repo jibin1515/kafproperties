@@ -1,0 +1,60 @@
+@using Kafproperties.Application.DTOs.Seo
+@using Kafproperties.Web.Helpers
+@model Dictionary<string, string>
+@{
+    ViewData["Title"] = "Tracking & Verification";
+    string V(string key) => Model.TryGetValue(key, out var v) ? v : string.Empty;
+    Microsoft.AspNetCore.Html.IHtmlContent State(bool on) => on
+        ? Html.Raw("<span class=\"an-tag seo-good\">Active</span>")
+        : Html.Raw("<span class=\"an-tag seo-off\">Not set</span>");
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="~/admin/css/analytics.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/admin/css/seo.css" asp-append-version="true" />
+}
+
+<div class="an seo">
+    <form asp-area="Admin" method="post" asp-action="Tracking" class="an-grid an-row-2">
+        @Html.AntiForgeryToken()
+        <section class="an-card">
+            <h2>Tracking &amp; Ads</h2>
+            <div class="seo-form">
+                <div class="seo-field">
+                    <label for="tGa4">Google Analytics 4 @State(TrackingScript.IsGa4(V(SeoKeys.Ga4)))</label>
+                    <input id="tGa4" name="ga4" type="text" value="@V(SeoKeys.Ga4)" placeholder="G-XXXXXXXXXX" maxlength="30" autocomplete="off" />
+                </div>
+                <div class="seo-field">
+                    <label for="tGtm">Google Tag Manager @State(TrackingScript.IsGtm(V(SeoKeys.Gtm)))</label>
+                    <input id="tGtm" name="gtm" type="text" value="@V(SeoKeys.Gtm)" placeholder="GTM-XXXXXXX" maxlength="20" autocomplete="off" />
+                </div>
+                <div class="seo-field">
+                    <label for="tAds">Google Ads @State(TrackingScript.IsAds(V(SeoKeys.GoogleAds)))</label>
+                    <input id="tAds" name="ads" type="text" value="@V(SeoKeys.GoogleAds)" placeholder="AW-123456789" maxlength="30" autocomplete="off" />
+                </div>
+                <div class="seo-field">
+                    <label for="tPixel">Meta Pixel (Facebook / Instagram) @State(TrackingScript.IsPixel(V(SeoKeys.MetaPixel)))</label>
+                    <input id="tPixel" name="pixel" type="text" value="@V(SeoKeys.MetaPixel)" placeholder="1234567890123456" maxlength="30" autocomplete="off" />
+                </div>
+            </div>
+        </section>
+
+        <section class="an-card">
+            <h2>Search Engine Verification</h2>
+            <div class="seo-form">
+                <div class="seo-field">
+                    <label for="tGoogle">Google Search Console @State(TrackingScript.IsToken(V(SeoKeys.GoogleVerification)))</label>
+                    <input id="tGoogle" name="google" type="text" value="@V(SeoKeys.GoogleVerification)" placeholder="Token from content=&quot;...&quot;" maxlength="130" autocomplete="off" />
+                </div>
+                <div class="seo-field">
+                    <label for="tBing">Bing Webmaster Tools @State(TrackingScript.IsToken(V(SeoKeys.BingVerification)))</label>
+                    <input id="tBing" name="bing" type="text" value="@V(SeoKeys.BingVerification)" placeholder="Token from content=&quot;...&quot;" maxlength="130" autocomplete="off" />
+                </div>
+                <div class="seo-actions">
+                    <button type="submit" class="btn-admin-primary"><i class="ri-save-line"></i> Save Settings</button>
+                </div>
+            </div>
+        </section>
+    </form>
+</div>

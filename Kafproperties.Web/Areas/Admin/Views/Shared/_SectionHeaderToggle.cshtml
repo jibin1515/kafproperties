@@ -1,0 +1,28 @@
+@model SectionToggleHeaderModel
+
+<div class="admin-card-header">
+    <div>
+        <h2 class="admin-card-title">
+            <span class="section-order-pill">Section @Model.Order</span>
+            <span>@Model.Title</span>
+        </h2>
+        <p class="admin-card-subtitle">@Model.Subtitle</p>
+    </div>
+
+    <div class="section-status-wrap">
+        @if (!string.IsNullOrWhiteSpace(Model.ActionUrl) && !string.IsNullOrWhiteSpace(Model.ActionLabel))
+        {
+            <a href="@Model.ActionUrl" class="btn-admin-primary">@Model.ActionLabel</a>
+        }
+
+        <div class="form-check form-switch mb-0">
+            <input type="checkbox"
+                   class="form-check-input section-toggle"
+                   data-section-key="@Model.SectionKey"
+                   @(Model.IsActive ? "checked" : "") />
+        </div>
+        <span id="status-pill-@Model.SectionKey" class="status-pill @(Model.IsActive ? "active" : "inactive")">
+            @(Model.IsActive ? "Active" : "Inactive")
+        </span>
+    </div>
+</div>

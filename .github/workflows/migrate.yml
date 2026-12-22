@@ -1,0 +1,218 @@
+name: Manual Database Migration
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Apply migration to live database (uncheck for safe dry run)'
+        type: boolean
+        required: true
+        default: true
+      migrations:
+        description: 'Number of latest migrations to script (e.g. 4 or "all")'
+        type: string
+        required: true
+        default: 'all'
+
+jobs:
+  migrate:
+    name: Database Migration
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install EF Core CLI Tool
+        run: |
+          dotnet tool install --global dotnet-ef --version 9.* || dotnet tool update --global dotnet-ef --version 9.*
+
+      - name: Restore Dependencies
+        run: dotnet restore Kafproperties.slnx
+
+      - name: Build Solution in Release Mode
+        run: dotnet build Kafproperties.slnx -c Release --no-restore
+
+      - name: Calculate Migration Range
+        id: range
+        run: |
+          # Query all migrations in chronological order
+          RAW_MIGRATIONS=$(dotnet ef migrations list \
+            --project Kafproperties.Infrastructure \
+            --startup-project Kafproperties.Web \
+            --configuration Release \
+            --no-build)
+
+          echo "$RAW_MIGRATIONS"
+
+          python3 -c '
+          import os, re, sys
+
+          raw = """'"$RAW_MIGRATIONS"'"""
+          # Extract migration identifiers starting with 14-digit timestamp
+          migrations = [line.strip() for line in raw.splitlines() if re.match(r"^\d{14}_", line.strip())]
+          total = len(migrations)
+          print(f"Total migrations registered: {total}")
+
+          input_str = "${{ github.event.inputs.migrations }}".strip().lower()
+          from_migration = "0"
+
+          if input_str and input_str != "all":
+              try:
+                  n = int(input_str)
+                  if n > 0 and n < total:
+                      from_migration = migrations[total - n - 1]
+                      print(f"Targeting the last {n} migrations (starting after {from_migration}).")
+                  else:
+                      print(f"Requested {n} migrations out of {total} total; scripting from initial migration 0.")
+              except ValueError:
+                  print(f"Non-integer value \"{input_str}\" provided; scripting from initial migration 0.")
+          else:
+              print("Scripting all migrations from initial state (0).")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"from_migration={from_migration}\n")
+          '
+
+      - name: Generate Idempotent Migration Script
+        run: |
+          FROM_MIG="${{ steps.range.outputs.from_migration }}"
+          echo "Generating idempotent SQL script starting from: ${FROM_MIG}..."
+
+          if [ "$FROM_MIG" = "0" ]; then
+            dotnet ef migrations script \
+              --project Kafproperties.Infrastructure \
+              --startup-project Kafproperties.Web \
+              --configuration Release \
+              --no-build \
+              --idempotent \
+              -o migration.sql
+          else
+            dotnet ef migrations script "$FROM_MIG" \
+              --project Kafproperties.Infrastructure \
+              --startup-project Kafproperties.Web \
+              --configuration Release \
+              --no-build \
+              --idempotent \
+              -o migration.sql
+          fi
+
+          FILESIZE=$(wc -c < migration.sql)
+          echo "Migration SQL script successfully generated (${FILESIZE} bytes)."
+
+      - name: Upload Migration SQL Script Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: idempotent-migration-script
+          path: migration.sql
+          retention-days: 30
+
+      - name: Dry Run - Display Generated SQL
+        if: ${{ github.event.inputs.apply == 'false' }}
+        run: |
+          echo "================================================================="
+          echo " DRY RUN MODE (apply=false): No changes will be applied to DB."
+          echo " Idempotent Migration SQL Preview:"
+          echo "================================================================="
+          cat migration.sql
+          echo "================================================================="
+          echo " Dry run complete. Download the uploaded artifact to inspect full script."
+
+      - name: Install MySQL Client
+        if: ${{ github.event.inputs.apply == 'true' }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends mysql-client
+
+      - name: Parse MySQL Connection Parameters
+        if: ${{ github.event.inputs.apply == 'true' }}
+        env:
+          PROD_CONN: ${{ secrets.PROD_DB_CONNECTION_STRING }}
+        run: |
+          python3 -c '
+          import os, sys
+
+          raw_conn = os.environ.get("PROD_CONN", "").strip()
+          if not raw_conn:
+              print("::error::PROD_DB_CONNECTION_STRING secret is missing or empty!", file=sys.stderr)
+              sys.exit(1)
+
+          params = {}
+          for part in raw_conn.split(";"):
+              if "=" in part:
+                  k, v = part.split("=", 1)
+                  params[k.strip().lower()] = v.strip()
+
+          host = params.get("server") or params.get("host") or params.get("data source") or ""
+          port = params.get("port") or "3306"
+          db = params.get("database") or params.get("initial catalog") or ""
+          user = params.get("user") or params.get("user id") or params.get("uid") or ""
+          pwd = params.get("password") or params.get("pwd") or ""
+
+          if not host or not db or not user:
+              print(f"::error::Failed to parse MySQL host, database, or user from connection string!", file=sys.stderr)
+              sys.exit(1)
+
+          if pwd:
+              print(f"::add-mask::{pwd}")
+
+          env_file = os.environ["GITHUB_ENV"]
+          with open(env_file, "a") as f:
+              f.write(f"DB_HOST={host}\n")
+              f.write(f"DB_PORT={port}\n")
+              f.write(f"DB_NAME={db}\n")
+              f.write(f"DB_USER={user}\n")
+              f.write(f"DB_PASSWORD={pwd}\n")
+
+          print(f"Target Database parsed: {user}@{host}:{port}/{db}")
+          '
+
+      - name: Create Pre-Migration Database Backup
+        if: ${{ github.event.inputs.apply == 'true' }}
+        run: |
+          TIMESTAMP=$(date +'%Y%m%d_%H%M%S')
+          BACKUP_FILE="backup_${DB_NAME}_${TIMESTAMP}.sql.gz"
+          echo "BACKUP_FILE=${BACKUP_FILE}" >> $GITHUB_ENV
+
+          echo "Taking pre-migration mysqldump backup to ${BACKUP_FILE}..."
+          MYSQL_PWD="${DB_PASSWORD}" mysqldump \
+            --host="${DB_HOST}" \
+            --port="${DB_PORT}" \
+            --user="${DB_USER}" \
+            --single-transaction \
+            --quick \
+            --no-tablespaces \
+            "${DB_NAME}" | gzip -c > "${BACKUP_FILE}"
+
+          if [ -s "${BACKUP_FILE}" ]; then
+            echo "Pre-migration backup completed: $(ls -lh "${BACKUP_FILE}")"
+          else
+            echo "::error::Pre-migration backup failed or produced an empty file!"
+            exit 1
+          fi
+
+      - name: Upload Database Backup Artifact
+        if: ${{ github.event.inputs.apply == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: pre-migration-db-backup
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 30
+
+      - name: Apply Migration Script to Live Database
+        if: ${{ github.event.inputs.apply == 'true' }}
+        run: |
+          echo "Applying idempotent SQL migration to live database ${DB_NAME} on ${DB_HOST}:${DB_PORT}..."
+          MYSQL_PWD="${DB_PASSWORD}" mysql \
+            --host="${DB_HOST}" \
+            --port="${DB_PORT}" \
+            --user="${DB_USER}" \
+            --default-character-set=utf8mb4 \
+            "${DB_NAME}" < migration.sql
+
+          echo "Idempotent migration successfully applied to ${DB_NAME}!"

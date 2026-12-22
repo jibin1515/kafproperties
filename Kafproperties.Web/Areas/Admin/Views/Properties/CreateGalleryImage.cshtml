@@ -1,0 +1,19 @@
+@model PropertyGalleryImageFormModel
+@{
+    var property = (Property)ViewBag.Property;
+    ViewData["Title"] = $"Add Photo - {property.Title}";
+}
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div><h2 class="admin-card-title">Add Gallery Image to @property.Title</h2></div>
+        <a asp-area="Admin" asp-action="Gallery" asp-route-id="@Model.PropertyId" class="btn-admin-secondary">Back to Gallery</a>
+    </div>
+    <form asp-area="Admin" asp-action="CreateGalleryImage" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <partial name="_GalleryImageFormFields" model="Model" />
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a asp-area="Admin" asp-action="Gallery" asp-route-id="@Model.PropertyId" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Upload Photo</button>
+        </div>
+    </form>
+</div>

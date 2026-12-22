@@ -1,0 +1,94 @@
+@using Kafproperties.Domain.Entities
+@model List<SeoRedirect>
+@{
+    ViewData["Title"] = "Redirects";
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="~/admin/css/analytics.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/admin/css/seo.css" asp-append-version="true" />
+}
+
+<div class="an seo">
+    <section class="an-card" style="margin-bottom: 1.25rem;">
+        <h2>Add redirect</h2>
+        <form asp-area="Admin" method="post" asp-action="RedirectAdd" class="seo-inline">
+            @Html.AntiForgeryToken()
+            <div class="seo-field">
+                <label for="rFrom">Old path</label>
+                <input id="rFrom" name="from" type="text" placeholder="/old-page" maxlength="300" required autocomplete="off" />
+            </div>
+            <div class="seo-field">
+                <label for="rTo">Destination path or URL</label>
+                <input id="rTo" name="to" type="text" placeholder="/services or https://..." maxlength="500" required autocomplete="off" />
+            </div>
+            <div class="seo-field">
+                <label for="rType">Type</label>
+                <select id="rType" name="permanent">
+                    <option value="true">301 Permanent</option>
+                    <option value="false">302 Temporary</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-admin-primary">Add Redirect</button>
+        </form>
+    </section>
+
+    <section class="an-card">
+        <h2>Configured Redirects <small>@Model.Count</small></h2>
+        @if (Model.Count == 0)
+        {
+            <p class="an-empty">No redirects configured yet.</p>
+        }
+        else
+        {
+            <div class="an-table-wrap">
+                <table class="an-table admin-table seo-table">
+                    <thead>
+                        <tr>
+                            <th>Old Path</th>
+                            <th>Destination URL</th>
+                            <th>HTTP Code</th>
+                            <th>Status</th>
+                            <th>Options</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td><code>@r.FromPath</code></td>
+                            <td><code>@r.ToUrl</code></td>
+                            <td>@(r.Permanent ? "301" : "302")</td>
+                            <td><span class="status-pill @(r.IsActive ? "active" : "inactive")">@(r.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="table-actions-cell">
+                                <div class="table-actions-group">
+                                    <form asp-area="Admin" method="post" asp-action="RedirectToggle" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <button type="submit" class="btn-admin-secondary" style="padding: 5px 10px; font-size: 12px;">
+                                            @(r.IsActive ? "Disable" : "Enable")
+                                        </button>
+                                    </form>
+                                    <form asp-area="Admin" method="post" asp-action="RedirectDelete" style="display:inline;" onsubmit="return confirm('Delete this redirect?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <button type="submit" class="btn-table-action btn-table-delete" title="Delete">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="3 6 5 6 21 6"></polyline>
+                                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                <line x1="10" y1="11" x2="10" y2="17"></line>
+                                                <line x1="14" y1="11" x2="14" y2="17"></line>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

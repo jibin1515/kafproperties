@@ -1,0 +1,22 @@
+<div class="an-filters">
+    <span class="an-live" id="anLive">
+        <span class="an-live-dot"></span>
+        <span id="anLiveText">Live</span>
+    </span>
+    <select id="fRange" class="an-pill" aria-label="Date range"></select>
+    <div class="an-hours">
+        <button type="button" class="an-pill" id="fHoursBtn" aria-expanded="false"><span id="fHoursText">All hours</span></button>
+        <div class="an-hours-panel" id="fHoursPanel" hidden>
+            <label for="fFrom">From</label>
+            <select id="fFrom" class="an-pill"></select>
+            <label for="fTo">To</label>
+            <select id="fTo" class="an-pill"></select>
+            <div class="d-flex justify-content-end">
+                <button type="button" class="an-link-btn" id="fHoursReset">Reset hours</button>
+            </div>
+        </div>
+    </div>
+    <button type="button" class="an-pill an-refresh" id="anRefresh" title="Refresh data">
+        <span data-icon="refresh" data-size="16"></span>
+    </button>
+</div>

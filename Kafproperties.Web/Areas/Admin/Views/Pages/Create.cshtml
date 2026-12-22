@@ -1,0 +1,23 @@
+@model PageSettingFormModel
+@{
+    ViewData["Title"] = "Add Page";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Add Website Page</h2>
+            <p class="admin-card-subtitle">Configure page banner image, titles, route slug, and SEO defaults.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Pages" asp-action="Index" class="btn-admin-secondary">Back to Pages</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Pages" asp-action="Create" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <partial name="_PageFormFields" model="Model" />
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a asp-area="Admin" asp-controller="Pages" asp-action="Index" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Create Page</button>
+        </div>
+    </form>
+</div>

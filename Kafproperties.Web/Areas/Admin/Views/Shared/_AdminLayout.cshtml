@@ -1,0 +1,256 @@
+@using Microsoft.AspNetCore.Routing
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    var pageTitle = ViewData["Title"]?.ToString() ?? "Admin Panel";
+    var isSeoOpen = string.Equals(controller, "Seo", StringComparison.OrdinalIgnoreCase);
+    var isSocialOpen = string.Equals(controller, "Social", StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pageTitle - KAF Properties Admin</title>
+    <link rel="shortcut icon" href="~/en/assets/images/favicon.png" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/admin/fonts/remixicon.css" asp-append-version="true" />
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/admin/css/admin.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="admin-body">
+    <div class="admin-shell">
+        <aside class="admin-sidebar">
+            <div class="admin-brand">
+                <img src="~/en/assets/images/kaf-logo.png" alt="KAF Properties" />
+                <div>
+                    <div class="admin-brand-title">KAF PROPERTIES</div>
+                    <div class="admin-brand-sub">CMS Admin Panel</div>
+                </div>
+            </div>
+
+            <div class="admin-nav-group">Analytics</div>
+            <a asp-area="Admin" asp-controller="Analytics" asp-action="Visits"
+               class="admin-nav-link @(controller == "Analytics" ? "active" : "")">
+                <i class="ri-bar-chart-2-line admin-nav-icon"></i>
+                <span>Visitor Analytics</span>
+            </a>
+            <a asp-area="Admin" asp-controller="SearchConsole" asp-action="Index"
+               class="admin-nav-link @(controller == "SearchConsole" ? "active" : "")">
+                <i class="ri-search-eye-line admin-nav-icon"></i>
+                <span>Search Console</span>
+            </a>
+            <a asp-area="Admin" asp-controller="PageSpeed" asp-action="Index"
+               class="admin-nav-link @(controller == "PageSpeed" ? "active" : "")">
+                <i class="ri-speed-up-line admin-nav-icon"></i>
+                <span>PageSpeed Test</span>
+            </a>
+
+            <div class="admin-nav-group">Core</div>
+            <a asp-area="Admin" asp-controller="Homepage" asp-action="Index"
+               class="admin-nav-link @(controller == "Homepage" ? "active" : "")">
+                <i class="ri-home-5-line admin-nav-icon"></i>
+                <span>Homepage Sections</span>
+            </a>
+            <a asp-area="Admin" asp-controller="Pages" asp-action="Index"
+               class="admin-nav-link @(controller == "Pages" ? "active" : "")">
+                <i class="ri-pages-line admin-nav-icon"></i>
+                <span>Pages &amp; Banners</span>
+            </a>
+            <div class="admin-nav-group">About Management</div>
+            <a asp-area="Admin" asp-controller="About" asp-action="Index"
+               class="admin-nav-link @(controller == "About" && (action == "Index" || action == "CreatePresence" || action == "EditPresence") ? "active" : "")">
+                <i class="ri-building-2-line admin-nav-icon"></i>
+                <span>Company Overview</span>
+            </a>
+            <a asp-area="Admin" asp-controller="About" asp-action="VisionMission"
+               class="admin-nav-link @(controller == "About" && (action == "VisionMission" || action == "CreateCoreValue" || action == "EditCoreValue") ? "active" : "")">
+                <i class="ri-eye-line admin-nav-icon"></i>
+                <span>Vision, Mission &amp; Values</span>
+            </a>
+            <a asp-area="Admin" asp-controller="About" asp-action="BoardDirectors"
+               class="admin-nav-link @(controller == "About" && (action == "BoardDirectors" || action == "CreateBoardMember" || action == "EditBoardMember") ? "active" : "")">
+                <i class="ri-team-line admin-nav-icon"></i>
+                <span>Board of Directors</span>
+            </a>
+           
+
+            <div class="admin-nav-group">Origin Modules</div>
+            <a asp-area="Admin" asp-controller="Services" asp-action="Index"
+               class="admin-nav-link @(controller == "Services" ? "active" : "")">
+                <i class="ri-service-line admin-nav-icon"></i>
+                <span>Services</span>
+            </a>
+            <a asp-area="Admin" asp-controller="Properties" asp-action="Index"
+               class="admin-nav-link @(controller == "Properties" ? "active" : "")">
+                <i class="ri-community-line admin-nav-icon"></i>
+                <span>Properties</span>
+            </a>
+            <a asp-area="Admin" asp-controller="News" asp-action="Index"
+               class="admin-nav-link @(controller == "News" ? "active" : "")">
+                <i class="ri-newspaper-line admin-nav-icon"></i>
+                <span>News &amp; Updates</span>
+            </a>
+            <a asp-area="Admin" asp-controller="Insights" asp-action="Index"
+               class="admin-nav-link @(controller == "Insights" ? "active" : "")">
+                <i class="ri-article-line admin-nav-icon"></i>
+                <span>Insights &amp; Articles</span>
+            </a>
+            <a asp-area="Admin" asp-controller="Contact" asp-action="Index"
+               class="admin-nav-link @(controller == "Contact" ? "active" : "")">
+                <i class="ri-contacts-book-2-line admin-nav-icon"></i>
+                <span>Contact &amp; Footer</span>
+            </a>
+
+            <div class="admin-nav-group">SEO &amp; Growth</div>
+            <button type="button"
+                    class="admin-nav-link admin-nav-toggle @(isSeoOpen ? "active-parent" : "")"
+                    aria-expanded="@(isSeoOpen ? "true" : "false")"
+                    data-submenu="seoSubmenu">
+                <i class="ri-global-line admin-nav-icon"></i>
+                <span>SEO Management</span>
+                <i class="ri-arrow-down-s-line admin-nav-arrow"></i>
+            </button>
+            <div id="seoSubmenu" class="admin-nav-submenu" style="@(isSeoOpen ? "" : "display:none;")">
+                <a asp-area="Admin" asp-controller="Seo" asp-action="Index"
+                   class="admin-nav-sublink @(isSeoOpen && action == "Index" ? "active" : "")">
+                    <i class="ri-dashboard-line"></i><span>SEO Overview</span>
+                </a>
+                <a asp-area="Admin" asp-controller="Seo" asp-action="Titles"
+                   class="admin-nav-sublink @(isSeoOpen && action == "Titles" ? "active" : "")">
+                    <i class="ri-file-text-line"></i><span>Titles &amp; Meta</span>
+                </a>
+                <a asp-area="Admin" asp-controller="Seo" asp-action="Indexing"
+                   class="admin-nav-sublink @(isSeoOpen && action == "Indexing" ? "active" : "")">
+                    <i class="ri-list-check-2"></i><span>Sitemap &amp; Indexing</span>
+                </a>
+                <a asp-area="Admin" asp-controller="Seo" asp-action="Redirects"
+                   class="admin-nav-sublink @(isSeoOpen && action == "Redirects" ? "active" : "")">
+                    <i class="ri-arrow-left-right-line"></i><span>URL Redirects</span>
+                </a>
+                <a asp-area="Admin" asp-controller="Seo" asp-action="Tracking"
+                   class="admin-nav-sublink @(isSeoOpen && action == "Tracking" ? "active" : "")">
+                    <i class="ri-code-s-slash-line"></i><span>Tracking &amp; Tags</span>
+                </a>
+                <a asp-area="Admin" asp-controller="Seo" asp-action="Files"
+                   class="admin-nav-sublink @(isSeoOpen && action == "Files" ? "active" : "")">
+                    <i class="ri-robot-line"></i><span>Robots &amp; AI Files</span>
+                </a>
+                <a asp-area="Admin" asp-controller="Seo" asp-action="Checklist"
+                   class="admin-nav-sublink @(isSeoOpen && (action == "Checklist" || action == "ChecklistRun") ? "active" : "")">
+                    <i class="ri-checkbox-multiple-line"></i><span>Technical Checklist</span>
+                </a>
+                <a href="/sitemap.xml" target="_blank" rel="noopener" class="admin-nav-sublink">
+                    <i class="ri-external-link-line"></i><span>Open sitemap.xml</span>
+                </a>
+                <a href="/llms.txt" target="_blank" rel="noopener" class="admin-nav-sublink">
+                    <i class="ri-external-link-line"></i><span>Open llms.txt</span>
+                </a>
+            </div>
+
+            <button type="button"
+                    class="admin-nav-link admin-nav-toggle @(isSocialOpen ? "active-parent" : "")"
+                    aria-expanded="@(isSocialOpen ? "true" : "false")"
+                    data-submenu="socialSubmenu">
+                <i class="ri-share-line admin-nav-icon"></i>
+                <span>Social Preview</span>
+                <i class="ri-arrow-down-s-line admin-nav-arrow"></i>
+            </button>
+            <div id="socialSubmenu" class="admin-nav-submenu" style="@(isSocialOpen ? "" : "display:none;")">
+                <a asp-area="Admin" asp-controller="Social" asp-action="Index"
+                   class="admin-nav-sublink @(isSocialOpen && action == "Index" ? "active" : "")">
+                    <i class="ri-image-line"></i><span>Page Previews</span>
+                </a>
+                <a asp-area="Admin" asp-controller="Social" asp-action="Settings"
+                   class="admin-nav-sublink @(isSocialOpen && action == "Settings" ? "active" : "")">
+                    <i class="ri-settings-4-line"></i><span>Defaults &amp; Platforms</span>
+                </a>
+            </div>
+
+            <div class="admin-nav-group">Settings</div>
+          
+            <a asp-area="Admin" asp-controller="SmtpSettings" asp-action="Index"
+               class="admin-nav-link @(controller == "SmtpSettings" ? "active" : "")">
+                <i class="ri-mail-settings-line admin-nav-icon"></i>
+                <span>SMTP Settings</span>
+            </a>
+            <a asp-area="Admin" asp-controller="Account" asp-action="ChangePassword"
+               class="admin-nav-link @(controller == "Account" && action == "ChangePassword" ? "active" : "")">
+                <i class="ri-lock-password-line admin-nav-icon"></i>
+                <span>Change Password</span>
+            </a>
+
+            <div class="admin-sidebar-footer">
+                <a href="/" target="_blank" rel="noopener" class="admin-nav-link">
+                    <i class="ri-external-link-line admin-nav-icon"></i>
+                    <span>View Site (EN)</span>
+                </a>
+                <a href="/ar" target="_blank" rel="noopener" class="admin-nav-link">
+                    <i class="ri-translate-2 admin-nav-icon"></i>
+                    <span>View Site (AR)</span>
+                </a>
+                <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="admin-nav-link w-100 border-0 bg-transparent text-start text-danger" style="cursor:pointer;">
+                        <i class="ri-logout-box-r-line admin-nav-icon text-danger"></i>
+                        <span>Sign Out</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+        <script>
+            (function () {
+                var sidebar = document.querySelector(".admin-sidebar");
+                if (!sidebar) return;
+                var key = "kaf_admin_sidebar_scroll";
+                try {
+                    var saved = sessionStorage.getItem(key);
+                    if (saved !== null) {
+                        sidebar.scrollTop = parseInt(saved, 10) || 0;
+                    }
+                    sidebar.addEventListener("scroll", function () {
+                        sessionStorage.setItem(key, String(sidebar.scrollTop));
+                    }, { passive: true });
+                    window.addEventListener("beforeunload", function () {
+                        sessionStorage.setItem(key, String(sidebar.scrollTop));
+                    });
+                } catch (e) { }
+            })();
+        </script>
+
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <h1 class="admin-topbar-title">@pageTitle</h1>
+                <div class="admin-topbar-actions">
+                    <span class="status-pill active">
+                        <i class="ri-user-3-line"></i>
+                        @(User.Identity?.Name ?? "Administrator")
+                    </span>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <partial name="_Flash" />
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script src="~/admin/js/admin.js" asp-append-version="true"></script>
+    <script>
+        document.querySelectorAll(".admin-nav-toggle").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                const target = document.getElementById(btn.getAttribute("data-submenu"));
+                const isExpanded = btn.getAttribute("aria-expanded") === "true";
+                btn.setAttribute("aria-expanded", isExpanded ? "false" : "true");
+                if (target) target.style.display = isExpanded ? "none" : "block";
+            });
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

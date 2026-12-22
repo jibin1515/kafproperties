@@ -1,0 +1,175 @@
+@model PropertyFormModel
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+<input type="hidden" asp-for="DisplayOrder" />
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Title" class="admin-form-label">Property Name <span class="lang-tag en">EN</span> <span class="text-danger">*</span></label>
+        <input asp-for="Title" id="propTitle" class="admin-input" placeholder="e.g. Al-Salmiya Residential Tower" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="TitleAr" class="admin-form-label">Property Name <span class="lang-tag ar">AR</span></label>
+        <input asp-for="TitleAr" class="admin-input dir-rtl" />
+    </div>
+
+    <div class="col-12">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="PageUrl" class="admin-form-label">URL Slug <span class="text-danger">*</span></label>
+                <div class="slug-input-group">
+                    <span class="slug-prefix-addon">/properties/</span>
+                    <input asp-for="PageUrl" id="propSlug" class="admin-input" placeholder="al-salmiya-tower" />
+                </div>
+                <div class="slug-url-preview">Public URL: <code>/properties/<span id="propSlugPreview">@Model.PageUrl</span></code></div>
+                <span asp-validation-for="PageUrl" class="text-danger small"></span>
+            </div>
+           
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="CategoryLabel" class="admin-form-label">Display Category Subtitle <span class="lang-tag en">EN</span></label>
+                <input asp-for="CategoryLabel" class="admin-input" placeholder="Latest Projects" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="CategoryLabelAr" class="admin-form-label">Display Category Subtitle <span class="lang-tag ar">AR</span></label>
+                <input asp-for="CategoryLabelAr" class="admin-input dir-rtl" />
+            </div>
+        </div>
+    </div>
+@* 
+    <div class="col-12">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Location" class="admin-form-label">Location <span class="lang-tag en">EN</span></label>
+                <input asp-for="Location" class="admin-input" placeholder="Kuwait City, Kuwait" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="LocationAr" class="admin-form-label">Location <span class="lang-tag ar">AR</span></label>
+                <input asp-for="LocationAr" class="admin-input dir-rtl" />
+            </div>
+        </div>
+    </div> *@
+
+    <div class="col-md-6">
+        <label asp-for="ClientName" class="admin-form-label">Client  <span class="lang-tag en">EN</span></label>
+        <input asp-for="ClientName" class="admin-input" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ClientNameAr" class="admin-form-label">Client  <span class="lang-tag ar">AR</span></label>
+        <input asp-for="ClientNameAr" class="admin-input dir-rtl" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Industry" class="admin-form-label">Industry <span class="lang-tag en">EN</span></label>
+        <input asp-for="Industry" class="admin-input" placeholder="Commercial Real Estate" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="IndustryAr" class="admin-form-label">Industry <span class="lang-tag ar">AR</span></label>
+        <input asp-for="IndustryAr" class="admin-input dir-rtl" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="ServicesSummary" class="admin-form-label">Services Delivered <span class="lang-tag en">EN</span></label>
+        <input asp-for="ServicesSummary" class="admin-input" placeholder="Development, Asset Management" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ServicesSummaryAr" class="admin-form-label">Services Delivered <span class="lang-tag ar">AR</span></label>
+        <input asp-for="ServicesSummaryAr" class="admin-input dir-rtl" />
+    </div>
+
+    <div class="col-12">
+        <label asp-for="WebsiteUrl" class="admin-form-label">External Link / Website (Optional)</label>
+        <input asp-for="WebsiteUrl" class="admin-input" placeholder="https://..." />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Overview" class="admin-form-label">Property Overview <span class="lang-tag en">EN</span></label>
+        <textarea asp-for="Overview" class="admin-textarea" data-clean-rte="true"></textarea>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="OverviewAr" class="admin-form-label">Property Overview <span class="lang-tag ar">AR</span></label>
+        <textarea asp-for="OverviewAr" class="admin-textarea dir-rtl" data-clean-rte="true"></textarea>
+    </div>
+
+    <div class="col-md-4">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Card Image (Homepage & Grid)",
+            FileInputName = "CardImageFile",
+            FileInputId = "propCardFile",
+            PreviewContainerId = "propCardPreviewBox",
+            PreviewImgId = "propCardPreviewImg",
+            RemoveButtonId = "propCardRemoveBtn",
+            RemoveInputName = "RemoveCardImage",
+            RemoveInputId = "propCardRemoveInput",
+            ExistingPath = Model.CardImagePath
+        }' />
+        <label asp-for="CardImageAltText" class="admin-form-label">Card Image Alt Text</label>
+        <input asp-for="CardImageAltText" class="admin-input" />
+    </div>
+
+    <div class="col-md-4">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Detail Main Image",
+            FileInputName = "DetailImageFile",
+            FileInputId = "propDetailFile",
+            PreviewContainerId = "propDetailPreviewBox",
+            PreviewImgId = "propDetailPreviewImg",
+            RemoveButtonId = "propDetailRemoveBtn",
+            RemoveInputName = "RemoveDetailImage",
+            RemoveInputId = "propDetailRemoveInput",
+            ExistingPath = Model.DetailImagePath
+        }' />
+        <label asp-for="DetailImageAltText" class="admin-form-label">Detail Image Alt Text</label>
+        <input asp-for="DetailImageAltText" class="admin-input" />
+    </div>
+
+    <div class="col-md-4">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Banner Image Override",
+            FileInputName = "BannerImageFile",
+            FileInputId = "propBannerFile",
+            PreviewContainerId = "propBannerPreviewBox",
+            PreviewImgId = "propBannerPreviewImg",
+            RemoveButtonId = "propBannerRemoveBtn",
+            RemoveInputName = "RemoveBannerImage",
+            RemoveInputId = "propBannerRemoveInput",
+            ExistingPath = Model.BannerImagePath
+        }' />
+        <label asp-for="BannerImageAltText" class="admin-form-label">Banner Image Alt Text</label>
+        <input asp-for="BannerImageAltText" class="admin-input" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="ButtonText" class="admin-form-label">Card Button Text <span class="lang-tag en">EN</span></label>
+        <input asp-for="ButtonText" class="admin-input" placeholder="View More" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ButtonTextAr" class="admin-form-label">Card Button Text <span class="lang-tag ar">AR</span></label>
+        <input asp-for="ButtonTextAr" class="admin-input dir-rtl" />
+    </div>
+</div>
+
+<hr class="my-4" />
+<h3 class="h6 fw-bold mb-3">SEO Metadata</h3>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="MetaTitle" class="admin-form-label">Meta Title <span class="lang-tag en">EN</span></label>
+        <input asp-for="MetaTitle" class="admin-input" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="MetaTitleAr" class="admin-form-label">Meta Title <span class="lang-tag ar">AR</span></label>
+        <input asp-for="MetaTitleAr" class="admin-input dir-rtl" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="MetaDescription" class="admin-form-label">Meta Description <span class="lang-tag en">EN</span></label>
+        <textarea asp-for="MetaDescription" rows="2" class="admin-textarea"></textarea>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="MetaDescriptionAr" class="admin-form-label">Meta Description <span class="lang-tag ar">AR</span></label>
+        <textarea asp-for="MetaDescriptionAr" rows="2" class="admin-textarea dir-rtl"></textarea>
+    </div>
+</div>

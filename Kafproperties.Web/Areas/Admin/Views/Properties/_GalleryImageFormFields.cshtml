@@ -1,0 +1,27 @@
+@model PropertyGalleryImageFormModel
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+<input type="hidden" asp-for="PropertyId" />
+<input type="hidden" asp-for="DisplayOrder" />
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Gallery Photo",
+            FileInputName = "ImageFile",
+            FileInputId = "propGalFile",
+            PreviewContainerId = "propGalPreviewBox",
+            PreviewImgId = "propGalPreviewImg",
+            RemoveButtonId = "propGalRemoveBtn",
+            RemoveInputName = "RemoveImage",
+            RemoveInputId = "propGalRemoveInput",
+            ExistingPath = Model.ImagePath,
+            IsSingleImageStandard = true
+        }' />
+        <span asp-validation-for="ImageFile" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="AltText" class="admin-form-label">Image Alt Text</label>
+        <input asp-for="AltText" class="admin-input" />
+        <label class="admin-checkbox-label mt-3"><input asp-for="IsActive" type="checkbox" /> <span>Active</span></label>
+    </div>
+</div>

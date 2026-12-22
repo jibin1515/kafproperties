@@ -1,0 +1,52 @@
+@model BoardMemberFormModel
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+<input type="hidden" asp-for="DisplayOrder" />
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Name" class="admin-form-label">Full Name <span class="lang-tag en">EN</span> <span class="text-danger">*</span></label>
+        <input asp-for="Name" class="admin-input" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="NameAr" class="admin-form-label">Full Name <span class="lang-tag ar">AR</span></label>
+        <input asp-for="NameAr" class="admin-input dir-rtl" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="RoleTitle" class="admin-form-label">Role / Position <span class="lang-tag en">EN</span></label>
+        <input asp-for="RoleTitle" class="admin-input" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="RoleTitleAr" class="admin-form-label">Role / Position <span class="lang-tag ar">AR</span></label>
+        <input asp-for="RoleTitleAr" class="admin-input dir-rtl" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="LinkedInUrl" class="admin-form-label">LinkedIn URL</label>
+        <input asp-for="LinkedInUrl" class="admin-input" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="FacebookUrl" class="admin-form-label">Facebook URL</label>
+        <input asp-for="FacebookUrl" class="admin-input" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="InstagramUrl" class="admin-form-label">Instagram URL</label>
+        <input asp-for="InstagramUrl" class="admin-input" />
+    </div>
+    <div class="col-md-6">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Member Photo",
+            FileInputName = "ImageFile",
+            FileInputId = "bmPhotoFile",
+            PreviewContainerId = "bmPhotoPreviewBox",
+            PreviewImgId = "bmPhotoPreviewImg",
+            RemoveButtonId = "bmPhotoRemoveBtn",
+            RemoveInputName = "RemoveImage",
+            RemoveInputId = "bmPhotoRemoveInput",
+            ExistingPath = Model.ImagePath
+        }' />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ImageAltText" class="admin-form-label">Photo Alt Text</label>
+        <input asp-for="ImageAltText" class="admin-input" />
+        <label class="admin-checkbox-label mt-3"><input asp-for="IsActive" type="checkbox" /> <span>Active</span></label>
+    </div>
+</div>

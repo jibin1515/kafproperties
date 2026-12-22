@@ -1,0 +1,174 @@
+@inject Kafproperties.Web.Helpers.SeoSettingsService SeoSettings
+@inject Kafproperties.Application.Interfaces.ISocialService SocialService
+@using Kafproperties.Application.DTOs.Seo
+@{
+    var isArabic = (bool)(ViewData["IsArabic"] ?? false);
+    var assetBase = isArabic ? "/ar/assests" : "/en/assets";
+    var currentPath = (string?)ViewData["CurrentPath"] ?? Context.Request.Path.Value ?? "/";
+    var alternatePath = (string?)ViewData["AlternatePath"] ?? (isArabic ? "/" : "/ar");
+    var langSwitchImg = isArabic ? "/ar/assests/images/en-ar.png" : "/en/assets/images/kaf/arabic.png";
+
+    var seoSnap = await SeoSettings.GetAsync();
+    var rule = seoSnap.Rule(currentPath);
+    var baseUrl = $"{Context.Request.Scheme}://{Context.Request.Host.Value}".TrimEnd('/');
+    var canonicalUrl = rule?.CanonicalUrl is { Length: > 0 } c
+        ? (c.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? c : baseUrl + (c.StartsWith('/') ? c : "/" + c))
+        : baseUrl + currentPath;
+
+    var seoTitle = (string?)ViewData["SeoTitle"] ?? (isArabic ? "كاف العقارية" : SeoDefaults.Brand);
+    var seoDesc = (string?)ViewData["SeoDescription"] ?? (isArabic ? string.Empty : SeoDefaults.DefaultDescription);
+
+    var socialPage = await SocialService.GetSocialForPathAsync(currentPath);
+    var socialSettings = await SocialService.GetSettingsAsync();
+    var ogTitle = !string.IsNullOrWhiteSpace(socialPage?.Title) ? socialPage.Title : seoTitle;
+    var ogDesc = !string.IsNullOrWhiteSpace(socialPage?.Description) ? socialPage.Description : seoDesc;
+    var ogUrl = !string.IsNullOrWhiteSpace(socialPage?.Url) ? socialPage.Url : canonicalUrl;
+    var ogSiteName = socialSettings.TryGetValue(SocialSetting.OgSiteName, out var sn) && !string.IsNullOrWhiteSpace(sn)
+        ? sn
+        : "KAF Properties";
+    var defaultOgImg = socialSettings.TryGetValue(SocialSetting.OgDefaultImage, out var defImg) && !string.IsNullOrWhiteSpace(defImg)
+        ? defImg
+        : "/en/assets/images/kaf-logo.png";
+    var ogImageRel = !string.IsNullOrWhiteSpace(socialPage?.Image) ? socialPage.Image : defaultOgImg;
+    var ogImageAbs = ogImageRel.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+        ? ogImageRel
+        : baseUrl + (ogImageRel.StartsWith('/') ? ogImageRel : "/" + ogImageRel);
+    var twitterHandle = socialSettings.TryGetValue(SocialSetting.TwitterHandle, out var th) ? th : string.Empty;
+
+    var googleVerify = seoSnap.Setting(SeoKeys.GoogleVerification);
+    var bingVerify = seoSnap.Setting(SeoKeys.BingVerification);
+    var trackingJs = TrackingScript.Build(seoSnap);
+}
+<!doctype html>
+<html class="no-js" lang="@(isArabic ? "ar" : "en")" dir="@(isArabic ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1" />
+    <title>@seoTitle</title>
+    @if (!string.IsNullOrWhiteSpace(seoDesc))
+    {
+        <meta name="description" content="@seoDesc" />
+    }
+    @if (rule?.NoIndex == true)
+    {
+        <meta name="robots" content="noindex, nofollow" />
+    }
+    <link rel="canonical" href="@canonicalUrl" />
+    @if (TrackingScript.IsToken(googleVerify))
+    {
+        <meta name="google-site-verification" content="@googleVerify" />
+    }
+    @if (TrackingScript.IsToken(bingVerify))
+    {
+        <meta name="msvalidate.01" content="@bingVerify" />
+    }
+
+    <meta property="og:site_name" content="@ogSiteName" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="@ogTitle" />
+    @if (!string.IsNullOrWhiteSpace(ogDesc))
+    {
+        <meta property="og:description" content="@ogDesc" />
+    }
+    <meta property="og:url" content="@ogUrl" />
+    <meta property="og:image" content="@ogImageAbs" />
+    <meta name="twitter:card" content="summary_large_image" />
+    @if (!string.IsNullOrWhiteSpace(twitterHandle))
+    {
+        <meta name="twitter:site" content="@twitterHandle" />
+    }
+    <meta name="twitter:title" content="@ogTitle" />
+    @if (!string.IsNullOrWhiteSpace(ogDesc))
+    {
+        <meta name="twitter:description" content="@ogDesc" />
+    }
+    <meta name="twitter:image" content="@ogImageAbs" />
+
+    <link rel="shortcut icon" href="~/en/assets/images/favicon.png" />
+    <link rel="apple-touch-icon" href="~/en/assets/images/apple-touch-icon-57x57.png" />
+    <link rel="apple-touch-icon" sizes="72x72" href="~/en/assets/images/apple-touch-icon-72x72.png" />
+    <link rel="apple-touch-icon" sizes="114x114" href="~/en/assets/images/apple-touch-icon-114x114.png" />
+
+    <link rel="stylesheet" type="text/css" href="@assetBase/css/bootsnav.css" asp-append-version="true" />
+    <link rel="stylesheet" type="text/css" href="@assetBase/css/font-icons.min.css" asp-append-version="true" />
+    <link rel="stylesheet" type="text/css" href="@assetBase/css/theme-vendors.min.css" asp-append-version="true" />
+    <link rel="stylesheet" type="text/css" href="@assetBase/css/style.css" asp-append-version="true" />
+    <link rel="stylesheet" type="text/css" href="@assetBase/css/responsive.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    @if ((bool)(ViewData["ShowFloatingLogo"] ?? false))
+    {
+        <div class="logo-div displaytwo">
+            <a href="@(isArabic ? "/ar" : "/")">
+                <img alt="KAF Properties" src="@assetBase/images/kaf-logo.png" />
+            </a>
+        </div>
+    }
+    <div class="lang-btn displaytwo">
+        <a href="@alternatePath" title="@(isArabic ? "English" : "العربية")">
+            <img src="@langSwitchImg" alt="@(isArabic ? "English" : "Arabic")" />
+        </a>
+    </div>
+
+    <button type="button" class="sidebar-menu-trigger" id="sidebarMenuToggle" aria-label="Toggle Menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <div class="sidebar-menu-overlay" id="sidebarMenuOverlay"></div>
+
+    <partial name="_SidebarNav" />
+
+    <div class="sidebar-wrapper mobile-height">
+        @RenderBody()
+        <partial name="_Footer" />
+    </div>
+
+    <a class="scroll-top-arrow" href="javascript:void(0);"><i class="ti-arrow-up"></i></a>
+
+    <script type="text/javascript" src="@assetBase/js/jquery.min.js" asp-append-version="true"></script>
+    <script type="text/javascript" src="@assetBase/js/bootsnav.js" asp-append-version="true"></script>
+    <script type="text/javascript" src="@assetBase/js/jquery.nav.js" asp-append-version="true"></script>
+    <script type="text/javascript" src="@assetBase/js/hamburger-menu.js" asp-append-version="true"></script>
+    <script type="text/javascript" src="@assetBase/js/theme-vendors.min.js" asp-append-version="true"></script>
+    <script type="text/javascript" src="@assetBase/js/main.js" asp-append-version="true"></script>
+    <script defer src="~/js/analytics.js" asp-append-version="true"></script>
+    @if (!string.IsNullOrWhiteSpace(trackingJs))
+    {
+        <script>@Html.Raw(trackingJs)</script>
+    }
+    <script>
+        (function () {
+            const toggleBtn = document.getElementById("sidebarMenuToggle");
+            const sidebarNav = document.getElementById("sidebarMenuNav");
+            const overlay = document.getElementById("sidebarMenuOverlay");
+            if (!toggleBtn || !sidebarNav || !overlay) return;
+
+            function setMenuOpen(open) {
+                sidebarNav.classList.toggle("sidemenu-open", open);
+                toggleBtn.classList.toggle("is-active", open);
+                toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+                document.body.classList.toggle("sidebar-menu-open", open);
+            }
+
+            toggleBtn.addEventListener("click", function () {
+                setMenuOpen(!sidebarNav.classList.contains("sidemenu-open"));
+            });
+            overlay.addEventListener("click", function () { setMenuOpen(false); });
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape") setMenuOpen(false);
+            });
+            sidebarNav.querySelectorAll("a").forEach(function (link) {
+                link.addEventListener("click", function () {
+                    if (link.hasAttribute("data-bs-toggle")) return;
+                    setMenuOpen(false);
+                });
+            });
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

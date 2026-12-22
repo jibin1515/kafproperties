@@ -1,0 +1,137 @@
+@model SmtpSettingFormModel
+@{
+    ViewData["Title"] = "SMTP Email Configuration";
+}
+
+<div class="mb-3">
+    <h2 class="h4 fw-bold d-flex align-items-center gap-2 mb-1">
+        <i class="ri-mail-settings-line" style="font-size: 22px; color: #7c3aed;"></i>
+        <span>SMTP Email Configuration</span>
+    </h2>
+    <p class="text-secondary small mb-3">Configure outgoing email server, credentials, and notification recipients for Contact Us inquiries.</p>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <span class="btn-admin-primary" style="cursor: default;">
+            <i class="ri-mail-send-line"></i>
+            <span>Contact Us Inquiries</span>
+        </span>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h3 class="admin-card-title">
+                <i class="ri-settings-3-line" style="font-size: 18px; color: #7c3aed;"></i>
+                <span>Contact Us Inquiries Outgoing SMTP Server</span>
+            </h3>
+            <p class="admin-card-subtitle">Server credentials used to dispatch MailKit notification emails whenever a visitor submits a feedback or contact form.</p>
+        </div>
+        <span class="status-pill @(Model.IsActive && !string.IsNullOrWhiteSpace(Model.SmtpHost) ? "active" : "inactive")">
+            @(Model.IsActive && !string.IsNullOrWhiteSpace(Model.SmtpHost) ? "Active" : "Inactive / Not Configured")
+        </span>
+    </div>
+
+    <form asp-area="Admin" asp-controller="SmtpSettings" asp-action="Index" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="SmtpHost" class="admin-form-label">SMTP Server / Host <span class="text-danger">*</span></label>
+                <input asp-for="SmtpHost" class="admin-input" placeholder="e.g. smtp.gmail.com, smtp.office365.com" />
+                <span asp-validation-for="SmtpHost" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Port" class="admin-form-label">Port <span class="text-danger">*</span></label>
+                <input asp-for="Port" type="number" class="admin-input" placeholder="587" />
+                <span asp-validation-for="Port" class="text-danger small d-block"></span>
+                <div class="small text-secondary mt-1">Typically 587 (TLS) or 465 (SSL)</div>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Username" class="admin-form-label">Sender Email / Username <span class="text-danger">*</span></label>
+                <input asp-for="Username" class="admin-input" placeholder="e.g. notifications@kafproperties.com" />
+                <span asp-validation-for="Username" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Password" class="admin-form-label">
+                    SMTP Password / App Password
+                    @if (!Model.HasSavedPassword)
+                    {
+                        <span class="text-danger">*</span>
+                    }
+                    else
+                    {
+                        <span class="lang-tag en">Saved</span>
+                    }
+                </label>
+                <div class="position-relative">
+                    <input asp-for="Password"
+                           type="password"
+                           id="smtpPasswordInput"
+                           class="admin-input"
+                           style="padding-right: 44px;"
+                           autocomplete="new-password"
+                           placeholder="@(Model.HasSavedPassword ? "Password saved — leave blank to keep current, or enter a new one" : "Enter SMTP password or App Password")" />
+                    <button type="button"
+                            id="toggleSmtpPasswordBtn"
+                            title="Show / Hide Password"
+                            style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #475569; cursor: pointer; padding: 4px; display: inline-flex; align-items: center;">
+                        <i id="toggleSmtpPasswordIcon" class="ri-eye-line" style="font-size: 18px;"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="text-danger small d-block"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="FromName" class="admin-form-label">Sender Display Name (Optional)</label>
+                <input asp-for="FromName" class="admin-input" placeholder="KAF Properties" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="FromEmail" class="admin-form-label">From Email Override (Optional)</label>
+                <input asp-for="FromEmail" type="email" class="admin-input" placeholder="Defaults to Sender Email / Username if blank" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="NotificationRecipients" class="admin-form-label">Notification Recipients</label>
+                <textarea asp-for="NotificationRecipients" rows="3" class="admin-textarea" placeholder="info@kafproperties.com, leasing@kafproperties.com"></textarea>
+                <div class="small text-secondary mt-1">Comma or semicolon separated addresses. Leave blank to fall back to Contact Setting Primary Email.</div>
+            </div>
+
+            <div class="col-md-6">
+                <label class="admin-checkbox-label">
+                    <input asp-for="EnableSsl" type="checkbox" />
+                    <span>Enable SSL / STARTTLS Encryption</span>
+                </label>
+            </div>
+            <div class="col-md-6">
+                <label class="admin-checkbox-label">
+                    <input asp-for="IsActive" type="checkbox" />
+                    <span>Enable SMTP Notification Dispatch</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end mt-4">
+            <button type="submit" class="btn-admin-primary">Save SMTP Configuration</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const btn = document.getElementById("toggleSmtpPasswordBtn");
+            const input = document.getElementById("smtpPasswordInput");
+            const icon = document.getElementById("toggleSmtpPasswordIcon");
+            if (!btn || !input || !icon) return;
+            btn.addEventListener("click", function () {
+                const isPwd = input.type === "password";
+                input.type = isPwd ? "text" : "password";
+                icon.className = isPwd ? "ri-eye-off-line" : "ri-eye-line";
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,75 @@
+@model HomeBannerFormModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+<input type="hidden" asp-for="DisplayOrder" />
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="MediaType" class="admin-form-label">Media Type</label>
+        <select asp-for="MediaType" class="admin-select" id="bannerMediaTypeSelect">
+            <option value="Image">Image</option>
+            <option value="Video">Video (.mp4 / .webm)</option>
+        </select>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="MediaAltText" class="admin-form-label">Media Alt Text</label>
+        <input asp-for="MediaAltText" class="admin-input" placeholder="Modern real estate skyline" />
+    </div>
+
+    <div class="col-md-4 d-flex align-items-end pb-2">
+        <label class="admin-checkbox-label">
+            <input asp-for="IsActive" type="checkbox" />
+            <span>Active on Homepage</span>
+        </label>
+    </div>
+
+    <div class="col-12">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Slide Media File (Image or MP4 Video)",
+            FileInputName = "MediaFile",
+            FileInputId = "bannerMediaFile",
+            PreviewContainerId = "bannerPreviewContainer",
+            PreviewImgId = "bannerPreviewImg",
+            RemoveButtonId = "bannerRemoveBtn",
+            RemoveInputName = "RemoveMedia",
+            RemoveInputId = "bannerRemoveInput",
+            ExistingPath = Model.MediaPath,
+            Accept = "image/*,video/mp4,video/webm,video/ogg,video/quicktime",
+            AllowVideoPreview = true,
+            HelpText = "Choose Media Type (Image or Video) matching the file uploaded."
+        }' />
+        <span asp-validation-for="MediaFile" class="text-danger small"></span>
+    </div>
+
+   @*  <div class="col-md-6">
+        <label asp-for="Title" class="admin-form-label">Headline Prefix / Span <span class="lang-tag en">EN</span></label>
+        <input asp-for="Title" class="admin-input" placeholder="Welcome to" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="TitleAr" class="admin-form-label">Headline Prefix / Span <span class="lang-tag ar">AR</span></label>
+        <input asp-for="TitleAr" class="admin-input dir-rtl" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Description" class="admin-form-label">Main Slide Headline <span class="lang-tag en">EN</span></label>
+        <input asp-for="Description" class="admin-input" placeholder="Real Estate Excellence" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DescriptionAr" class="admin-form-label">Main Slide Headline <span class="lang-tag ar">AR</span></label>
+        <input asp-for="DescriptionAr" class="admin-input dir-rtl" />
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="ButtonText" class="admin-form-label">CTA Button Text <span class="lang-tag en">EN</span></label>
+        <input asp-for="ButtonText" class="admin-input" placeholder="View More" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ButtonTextAr" class="admin-form-label">CTA Button Text <span class="lang-tag ar">AR</span></label>
+        <input asp-for="ButtonTextAr" class="admin-input dir-rtl" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ButtonLink" class="admin-form-label">CTA Button URL</label>
+        <input asp-for="ButtonLink" class="admin-input" placeholder="/properties or /about" />
+    </div> *@
+</div>

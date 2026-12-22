@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Kafproperties.Application/Kafproperties.Application.csproj" />
+  <Project Path="Kafproperties.Domain/Kafproperties.Domain.csproj" />
+  <Project Path="Kafproperties.Infrastructure/Kafproperties.Infrastructure.csproj" />
+  <Project Path="Kafproperties.Web/Kafproperties.Web.csproj" />
+</Solution>

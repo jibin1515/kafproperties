@@ -1,0 +1,12 @@
+@if (TempData["Success"] is string successMsg && !string.IsNullOrWhiteSpace(successMsg))
+{
+    <div class="admin-flash success" role="alert">
+        <span>@successMsg</span>
+    </div>
+}
+@if (TempData["Error"] is string errorMsg && !string.IsNullOrWhiteSpace(errorMsg))
+{
+    <div class="admin-flash error" role="alert">
+        <span>@errorMsg</span>
+    </div>
+}

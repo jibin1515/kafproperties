@@ -48,17 +48,13 @@
     <section class="wow animate__fadeIn bg-light-gray padding-100px-tb text-center" style="min-height: 75vh; display: flex; align-items: center;">
         <div class="container">
             <img src="@assetBase/images/kaf-logo.png" alt="KAF Properties" style="max-height: 64px;" class="mb-4" />
-            <h1 class="alt-font text-extra-dark-gray font-weight-600 h3 mb-3">
-                @(isArabic ? "كاف العقارية" : "KAF Properties")
-            </h1>
+          
             <p class="text-medium-gray mx-auto mb-4" style="max-width: 560px;">
                 @(isArabic
-                    ? "لم يتم إضافة محتوى الصفحة الرئيسية بعد. يرجى تسجيل الدخول إلى لوحة التحكم لإدارة الأقسام والبيانات."
-                    : "Homepage content has not been added yet. Sign in to the CMS Admin Panel to configure banners, sections, services, and properties.")
+                    ? " يرجى تسجيل الدخول إلى لوحة التحكم لإدارة الأقسام والبيانات."
+                    : "Homepage content has not been added yet. ")
             </p>
-            <a href="/Admin/Account/Login" class="btn btn-medium btn-dark-gray">
-                @(isArabic ? "الدخول إلى لوحة التحكم" : "Open Admin Panel")
-            </a>
+           
         </div>
     </section>
 }

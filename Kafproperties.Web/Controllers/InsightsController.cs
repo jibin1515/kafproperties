@@ -1,5 +1,6 @@
 using Kafproperties.Application.Common;
 using Kafproperties.Application.Services;
+using Kafproperties.Web.Helpers;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kafproperties.Web.Controllers
@@ -7,10 +8,12 @@ namespace Kafproperties.Web.Controllers
     public class InsightsController : Controller
     {
         private readonly INewsCatalogService _newsCatalog;
+        private readonly PageRouteResolver _routeResolver;
 
-        public InsightsController(INewsCatalogService newsCatalog)
+        public InsightsController(INewsCatalogService newsCatalog, PageRouteResolver routeResolver)
         {
             _newsCatalog = newsCatalog;
+            _routeResolver = routeResolver;
         }
 
         [HttpGet("/insights-articles")]
@@ -32,12 +35,14 @@ namespace Kafproperties.Web.Controllers
         private async Task<IActionResult> RenderIndexAsync(bool isArabic, CancellationToken cancellationToken)
         {
             var dto = await _newsCatalog.GetPublicListAsync("Insight", isArabic, cancellationToken);
+            dto.PageBanner ??= await _routeResolver.GetPageBannerAsync("insights-articles", cancellationToken);
             var std = StandardPages.FindBySlug("insights-articles")!;
+            var slug = await _routeResolver.GetSlugAsync("insights-articles", cancellationToken);
 
             ViewData["IsArabic"] = isArabic;
             ViewData["ShowFloatingLogo"] = true;
-            ViewData["CurrentPath"] = isArabic ? "/ar/insights-articles" : "/insights-articles";
-            ViewData["AlternatePath"] = isArabic ? "/insights-articles" : "/ar/insights-articles";
+            ViewData["CurrentPath"] = isArabic ? $"/ar/{slug}" : $"/{slug}";
+            ViewData["AlternatePath"] = isArabic ? $"/{slug}" : $"/ar/{slug}";
             ViewData["SeoTitle"] = isArabic
                 ? (dto.PageBanner?.MetaTitleAr ?? std.DefaultSeoTitleAr)
                 : (dto.PageBanner?.MetaTitle ?? std.DefaultSeoTitle);
@@ -57,6 +62,8 @@ namespace Kafproperties.Web.Controllers
             }
 
             var article = dto.Article;
+            dto.NewsPageBanner ??= await _routeResolver.GetPageBannerAsync("insights-articles", cancellationToken);
+            var sectionSlug = await _routeResolver.GetSlugAsync("insights-articles", cancellationToken);
             var title = isArabic && !string.IsNullOrWhiteSpace(article.TitleAr) ? article.TitleAr : article.Title;
             var desc = isArabic && !string.IsNullOrWhiteSpace(article.MetaDescriptionAr)
                 ? article.MetaDescriptionAr
@@ -64,8 +71,8 @@ namespace Kafproperties.Web.Controllers
 
             ViewData["IsArabic"] = isArabic;
             ViewData["ShowFloatingLogo"] = true;
-            ViewData["CurrentPath"] = isArabic ? $"/ar/insights-articles/{article.PageUrl}" : $"/insights-articles/{article.PageUrl}";
-            ViewData["AlternatePath"] = isArabic ? $"/insights-articles/{article.PageUrl}" : $"/ar/insights-articles/{article.PageUrl}";
+            ViewData["CurrentPath"] = isArabic ? $"/ar/{sectionSlug}/{article.PageUrl}" : $"/{sectionSlug}/{article.PageUrl}";
+            ViewData["AlternatePath"] = isArabic ? $"/{sectionSlug}/{article.PageUrl}" : $"/ar/{sectionSlug}/{article.PageUrl}";
             ViewData["SeoTitle"] = isArabic
                 ? (article.MetaTitleAr ?? $"{title} | كاف العقارية")
                 : (article.MetaTitle ?? $"{title} | KAF Properties");

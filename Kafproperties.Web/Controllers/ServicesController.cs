@@ -1,5 +1,6 @@
 using Kafproperties.Application.Common;
 using Kafproperties.Application.Services;
+using Kafproperties.Web.Helpers;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kafproperties.Web.Controllers
@@ -7,10 +8,12 @@ namespace Kafproperties.Web.Controllers
     public class ServicesController : Controller
     {
         private readonly IServiceCatalogService _serviceCatalog;
+        private readonly PageRouteResolver _routeResolver;
 
-        public ServicesController(IServiceCatalogService serviceCatalog)
+        public ServicesController(IServiceCatalogService serviceCatalog, PageRouteResolver routeResolver)
         {
             _serviceCatalog = serviceCatalog;
+            _routeResolver = routeResolver;
         }
 
         [HttpGet("/services")]
@@ -32,12 +35,14 @@ namespace Kafproperties.Web.Controllers
         private async Task<IActionResult> RenderIndexAsync(bool isArabic, CancellationToken cancellationToken)
         {
             var dto = await _serviceCatalog.GetPublicListAsync(isArabic, cancellationToken);
+            dto.PageBanner ??= await _routeResolver.GetPageBannerAsync("services", cancellationToken);
             var std = StandardPages.FindBySlug("services")!;
+            var slug = await _routeResolver.GetSlugAsync("services", cancellationToken);
 
             ViewData["IsArabic"] = isArabic;
             ViewData["ShowFloatingLogo"] = true;
-            ViewData["CurrentPath"] = isArabic ? "/ar/services" : "/services";
-            ViewData["AlternatePath"] = isArabic ? "/services" : "/ar/services";
+            ViewData["CurrentPath"] = isArabic ? $"/ar/{slug}" : $"/{slug}";
+            ViewData["AlternatePath"] = isArabic ? $"/{slug}" : $"/ar/{slug}";
             ViewData["SeoTitle"] = isArabic
                 ? (dto.PageBanner?.MetaTitleAr ?? std.DefaultSeoTitleAr)
                 : (dto.PageBanner?.MetaTitle ?? std.DefaultSeoTitle);
@@ -57,6 +62,8 @@ namespace Kafproperties.Web.Controllers
             }
 
             var service = dto.Service;
+            dto.ServicesPageBanner ??= await _routeResolver.GetPageBannerAsync("services", cancellationToken);
+            var sectionSlug = await _routeResolver.GetSlugAsync("services", cancellationToken);
             var title = isArabic && !string.IsNullOrWhiteSpace(service.TitleAr) ? service.TitleAr : service.Title;
             var shortDesc = isArabic && !string.IsNullOrWhiteSpace(service.ShortDescriptionAr)
                 ? service.ShortDescriptionAr
@@ -64,8 +71,8 @@ namespace Kafproperties.Web.Controllers
 
             ViewData["IsArabic"] = isArabic;
             ViewData["ShowFloatingLogo"] = true;
-            ViewData["CurrentPath"] = isArabic ? $"/ar/services/{service.PageUrl}" : $"/services/{service.PageUrl}";
-            ViewData["AlternatePath"] = isArabic ? $"/services/{service.PageUrl}" : $"/ar/services/{service.PageUrl}";
+            ViewData["CurrentPath"] = isArabic ? $"/ar/{sectionSlug}/{service.PageUrl}" : $"/{sectionSlug}/{service.PageUrl}";
+            ViewData["AlternatePath"] = isArabic ? $"/{sectionSlug}/{service.PageUrl}" : $"/ar/{sectionSlug}/{service.PageUrl}";
             ViewData["SeoTitle"] = isArabic
                 ? (service.MetaTitleAr ?? $"{title} | كاف العقارية")
                 : (service.MetaTitle ?? $"{title} | KAF Properties");

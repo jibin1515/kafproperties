@@ -12,11 +12,13 @@ namespace Kafproperties.Web.Controllers
     {
         private readonly IContactService _contactService;
         private readonly RecaptchaService _recaptcha;
+        private readonly PageRouteResolver _routeResolver;
 
-        public ContactController(IContactService contactService, RecaptchaService recaptcha)
+        public ContactController(IContactService contactService, RecaptchaService recaptcha, PageRouteResolver routeResolver)
         {
             _contactService = contactService;
             _recaptcha = recaptcha;
+            _routeResolver = routeResolver;
         }
 
         [HttpGet("/contact")]
@@ -40,14 +42,16 @@ namespace Kafproperties.Web.Controllers
         private async Task<IActionResult> RenderIndexAsync(bool isArabic, CancellationToken cancellationToken)
         {
             var dto = await _contactService.GetPublicPageAsync(isArabic, cancellationToken);
+            dto.PageBanner ??= await _routeResolver.GetPageBannerAsync("contact", cancellationToken);
             var std = StandardPages.FindBySlug("contact")!;
+            var slug = await _routeResolver.GetSlugAsync("contact", cancellationToken);
 
             ViewBag.SocialLinks = await _contactService.GetActiveSocialLinksAsync(cancellationToken);
             ViewData["IsArabic"] = isArabic;
             ViewData["RecaptchaSiteKey"] = _recaptcha.SiteKey;
             ViewData["ShowFloatingLogo"] = true;
-            ViewData["CurrentPath"] = isArabic ? "/ar/contact" : "/contact";
-            ViewData["AlternatePath"] = isArabic ? "/contact" : "/ar/contact";
+            ViewData["CurrentPath"] = isArabic ? $"/ar/{slug}" : $"/{slug}";
+            ViewData["AlternatePath"] = isArabic ? $"/{slug}" : $"/ar/{slug}";
             ViewData["SeoTitle"] = isArabic
                 ? (dto.PageBanner?.MetaTitleAr ?? std.DefaultSeoTitleAr)
                 : (dto.PageBanner?.MetaTitle ?? std.DefaultSeoTitle);

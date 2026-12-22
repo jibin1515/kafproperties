@@ -20,6 +20,7 @@ builder.Services.AddHostedService<AnalyticsWriterService>();
 builder.Services.AddHttpClient<RecaptchaService>();
 builder.Services.AddScoped<PageSpeedService>();
 builder.Services.AddSingleton<SeoSettingsService>();
+builder.Services.AddSingleton<PageRouteResolver>();
 builder.Services.AddScoped<PublicPageCatalog>();
 builder.Services.AddScoped<LlmsBuilder>();
 builder.Services.AddScoped<SeoToolsService>();
@@ -46,6 +47,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseMiddleware<SeoRedirectMiddleware>();
+app.UseMiddleware<DynamicPageRouteMiddleware>();
 app.UseMiddleware<CrawlerHitMiddleware>();
 app.UseRouting();
 

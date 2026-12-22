@@ -1,5 +1,6 @@
 using Kafproperties.Application.Common;
 using Kafproperties.Application.Services;
+using Kafproperties.Web.Helpers;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kafproperties.Web.Controllers
@@ -7,10 +8,12 @@ namespace Kafproperties.Web.Controllers
     public class AboutController : Controller
     {
         private readonly IAboutService _aboutService;
+        private readonly PageRouteResolver _routeResolver;
 
-        public AboutController(IAboutService aboutService)
+        public AboutController(IAboutService aboutService, PageRouteResolver routeResolver)
         {
             _aboutService = aboutService;
+            _routeResolver = routeResolver;
         }
 
         [HttpGet("/about")]
@@ -40,12 +43,14 @@ namespace Kafproperties.Web.Controllers
         private async Task<IActionResult> RenderAboutAsync(bool isArabic, CancellationToken cancellationToken)
         {
             var dto = await _aboutService.GetPublicOverviewAsync(isArabic, cancellationToken);
+            dto.PageBanner ??= await _routeResolver.GetPageBannerAsync("about", cancellationToken);
             var std = StandardPages.FindBySlug("about")!;
+            var slug = await _routeResolver.GetSlugAsync("about", cancellationToken);
 
             ViewData["IsArabic"] = isArabic;
             ViewData["ShowFloatingLogo"] = true;
-            ViewData["CurrentPath"] = isArabic ? "/ar/about" : "/about";
-            ViewData["AlternatePath"] = isArabic ? "/about" : "/ar/about";
+            ViewData["CurrentPath"] = isArabic ? $"/ar/{slug}" : $"/{slug}";
+            ViewData["AlternatePath"] = isArabic ? $"/{slug}" : $"/ar/{slug}";
             ViewData["SeoTitle"] = isArabic
                 ? (dto.PageBanner?.MetaTitleAr ?? std.DefaultSeoTitleAr)
                 : (dto.PageBanner?.MetaTitle ?? std.DefaultSeoTitle);
@@ -59,12 +64,14 @@ namespace Kafproperties.Web.Controllers
         private async Task<IActionResult> RenderVisionMissionAsync(bool isArabic, CancellationToken cancellationToken)
         {
             var dto = await _aboutService.GetPublicVisionMissionAsync(isArabic, cancellationToken);
+            dto.PageBanner ??= await _routeResolver.GetPageBannerAsync("vision-mission", cancellationToken);
             var std = StandardPages.FindBySlug("vision-mission")!;
+            var slug = await _routeResolver.GetSlugAsync("vision-mission", cancellationToken);
 
             ViewData["IsArabic"] = isArabic;
             ViewData["ShowFloatingLogo"] = true;
-            ViewData["CurrentPath"] = isArabic ? "/ar/vision-mission" : "/vision-mission";
-            ViewData["AlternatePath"] = isArabic ? "/vision-mission" : "/ar/vision-mission";
+            ViewData["CurrentPath"] = isArabic ? $"/ar/{slug}" : $"/{slug}";
+            ViewData["AlternatePath"] = isArabic ? $"/{slug}" : $"/ar/{slug}";
             ViewData["SeoTitle"] = isArabic
                 ? (dto.PageBanner?.MetaTitleAr ?? std.DefaultSeoTitleAr)
                 : (dto.PageBanner?.MetaTitle ?? std.DefaultSeoTitle);
@@ -78,12 +85,14 @@ namespace Kafproperties.Web.Controllers
         private async Task<IActionResult> RenderBoardDirectorsAsync(bool isArabic, CancellationToken cancellationToken)
         {
             var dto = await _aboutService.GetPublicBoardDirectorsAsync(isArabic, cancellationToken);
+            dto.PageBanner ??= await _routeResolver.GetPageBannerAsync("board-directors", cancellationToken);
             var std = StandardPages.FindBySlug("board-directors")!;
+            var slug = await _routeResolver.GetSlugAsync("board-directors", cancellationToken);
 
             ViewData["IsArabic"] = isArabic;
             ViewData["ShowFloatingLogo"] = true;
-            ViewData["CurrentPath"] = isArabic ? "/ar/board-directors" : "/board-directors";
-            ViewData["AlternatePath"] = isArabic ? "/board-directors" : "/ar/board-directors";
+            ViewData["CurrentPath"] = isArabic ? $"/ar/{slug}" : $"/{slug}";
+            ViewData["AlternatePath"] = isArabic ? $"/{slug}" : $"/ar/{slug}";
             ViewData["SeoTitle"] = isArabic
                 ? (dto.PageBanner?.MetaTitleAr ?? std.DefaultSeoTitleAr)
                 : (dto.PageBanner?.MetaTitle ?? std.DefaultSeoTitle);

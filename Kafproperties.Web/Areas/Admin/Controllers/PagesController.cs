@@ -3,6 +3,7 @@ using Kafproperties.Application.Interfaces;
 using Kafproperties.Application.Services;
 using Kafproperties.Domain.Entities;
 using Kafproperties.Web.Areas.Admin.Models;
+using Kafproperties.Web.Helpers;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kafproperties.Web.Areas.Admin.Controllers
@@ -11,11 +12,13 @@ namespace Kafproperties.Web.Areas.Admin.Controllers
     {
         private readonly IPageSettingService _pageService;
         private readonly IFileStorageService _storage;
+        private readonly PageRouteResolver _routeResolver;
 
-        public PagesController(IPageSettingService pageService, IFileStorageService storage)
+        public PagesController(IPageSettingService pageService, IFileStorageService storage, PageRouteResolver routeResolver)
         {
             _pageService = pageService;
             _storage = storage;
+            _routeResolver = routeResolver;
         }
 
         [HttpGet]
@@ -30,6 +33,7 @@ namespace Kafproperties.Web.Areas.Admin.Controllers
         public async Task<IActionResult> SyncStandardPages(CancellationToken cancellationToken)
         {
             var added = await _pageService.SyncStandardPagesAsync(cancellationToken);
+            _routeResolver.Invalidate();
             SetSuccess(added > 0
                 ? $"Added {added} standard website page(s)."
                 : "All standard website pages already exist.");
@@ -103,6 +107,7 @@ namespace Kafproperties.Web.Areas.Admin.Controllers
                 IsPermanent = string.Equals(model.PageSlug, StandardPages.HomeSlug, StringComparison.OrdinalIgnoreCase)
             }, cancellationToken);
 
+            _routeResolver.Invalidate();
             SetSuccess("Page setting created successfully.");
             return RedirectToAdmin();
         }
@@ -188,6 +193,7 @@ namespace Kafproperties.Web.Areas.Admin.Controllers
             entity.ShowOnFooter = model.ShowOnFooter;
 
             await _pageService.SaveAsync(entity, cancellationToken);
+            _routeResolver.Invalidate();
             SetSuccess("Page setting updated successfully.");
             return RedirectToAdmin();
         }
@@ -208,6 +214,7 @@ namespace Kafproperties.Web.Areas.Admin.Controllers
             if (deleted is not null)
             {
                 _storage.DeleteFile(deleted.BannerImagePath);
+                _routeResolver.Invalidate();
                 SetSuccess("Page deleted and remaining order updated.");
             }
             return RedirectToAdmin();
@@ -218,6 +225,7 @@ namespace Kafproperties.Web.Areas.Admin.Controllers
         public async Task<IActionResult> UpdateOrders([FromBody] List<int> orderedIds, CancellationToken cancellationToken)
         {
             await _pageService.UpdateDisplayOrdersAsync(orderedIds, cancellationToken);
+            _routeResolver.Invalidate();
             return Ok();
         }
     }

@@ -28,7 +28,7 @@
             <input asp-for="PageNameAr" class="admin-input dir-rtl" />
         </div>
 
-        <div class="col-md-6">
+        <div class="col-12">
             <label asp-for="PageSlug" class="admin-form-label">URL Slug <span class="text-danger">*</span></label>
             @if (Model.IsPermanent)
             {
@@ -44,17 +44,6 @@
                 <div class="slug-url-preview">Public Route: <span id="pagePublicRoutePreview">/</span></div>
             }
             <span asp-validation-for="PageSlug" class="text-danger small"></span>
-        </div>
-
-        <div class="col-md-6 d-flex align-items-end gap-4 pb-2">
-            <label class="admin-checkbox-label">
-                <input asp-for="IsActive" type="checkbox" disabled="@(Model.IsPermanent ? "disabled" : null)" />
-                <span>Active</span>
-            </label>
-            <label class="admin-checkbox-label">
-                <input asp-for="ShowOnFooter" type="checkbox" />
-                <span>Show in Footer</span>
-            </label>
         </div>
 
         <div class="col-md-6">

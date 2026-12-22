@@ -6,13 +6,9 @@
     string L(string? en, string? ar) => isArabic && !string.IsNullOrWhiteSpace(ar) ? ar! : (en ?? string.Empty);
 
     var banner = Model.PageBanner;
-    var bannerBg = !string.IsNullOrWhiteSpace(banner?.BannerImagePath)
-        ? banner!.BannerImagePath!
-        : $"{assetBase}/images/kaf/inside-banner.jpg";
+    var hasBannerImage = !string.IsNullOrWhiteSpace(banner?.BannerImagePath);
     var bannerTitle = L(banner?.BannerTitle, banner?.BannerTitleAr);
-    if (string.IsNullOrWhiteSpace(bannerTitle)) bannerTitle = isArabic ? "عن كاف العقارية" : "About KAF";
     var breadcrumbCurrent = L(banner?.BreadcrumbLabel, banner?.BreadcrumbLabelAr);
-    if (string.IsNullOrWhiteSpace(breadcrumbCurrent)) breadcrumbCurrent = isArabic ? "من نحن" : "About Us";
 
     var overview = Model.Overview;
     var showOverview = overview != null && overview.IsActive;
@@ -33,22 +29,35 @@
 }
 
 <!-- start page title section -->
-<section class="wow animate__fadeIn parallax" data-parallax-background-ratio="0.5" style="background-image:url('@bannerBg');">
-    <div class="opacity-medium bg-extra-dark-gray"></div>
-    <div class="container position-relative">
-        <div class="row">
-            <div class="col-12 extra-small-screen page-title-large d-flex flex-column justify-content-center text-center">
-                <h1 class="text-white-2 alt-font font-weight-600 letter-spacing-minus-1 margin-15px-bottom">@bannerTitle</h1>
-                <div class="breadcrumb alt-font text-small justify-content-center sm-margin-10px-top">
-                    <ul class="text-center">
-                        <li><a href="@(isArabic ? "/ar" : "/")" class="text-dark-gray">@(isArabic ? "الرئيسية" : "Home")</a></li>
-                        <li>@breadcrumbCurrent</li>
-                    </ul>
+@if (hasBannerImage || !string.IsNullOrWhiteSpace(bannerTitle) || !string.IsNullOrWhiteSpace(breadcrumbCurrent))
+{
+    <section class="wow animate__fadeIn @(hasBannerImage ? "parallax" : "bg-extra-dark-gray")"
+             @(hasBannerImage ? Html.Raw($"data-parallax-background-ratio=\"0.5\" style=\"background-image:url('{banner!.BannerImagePath}');\"") : Html.Raw(string.Empty))>
+        @if (hasBannerImage)
+        {
+            <div class="opacity-medium bg-extra-dark-gray"></div>
+        }
+        <div class="container position-relative">
+            <div class="row">
+                <div class="col-12 extra-small-screen page-title-large d-flex flex-column justify-content-center text-center">
+                    @if (!string.IsNullOrWhiteSpace(bannerTitle))
+                    {
+                        <h1 class="text-white-2 alt-font font-weight-600 letter-spacing-minus-1 margin-15px-bottom">@bannerTitle</h1>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(breadcrumbCurrent))
+                    {
+                        <div class="breadcrumb alt-font text-small justify-content-center sm-margin-10px-top">
+                            <ul class="text-center">
+                                <li><a href="@(isArabic ? "/ar" : "/")" class="text-dark-gray">@(isArabic ? "الرئيسية" : "Home")</a></li>
+                                <li>@breadcrumbCurrent</li>
+                            </ul>
+                        </div>
+                    }
                 </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
+}
 <!-- end page title section -->
 
 @if (!hasAnyContent)

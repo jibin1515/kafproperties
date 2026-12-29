@@ -8,7 +8,11 @@ namespace Kafproperties.Web.Helpers
     public sealed record PageRouteMap(
         IReadOnlyDictionary<string, string> CanonicalToSlug,
         IReadOnlyDictionary<string, string> SlugToCanonical,
-        IReadOnlyDictionary<string, PageSetting> CanonicalToPageSetting);
+        IReadOnlyDictionary<string, PageSetting> CanonicalToPageSetting)
+    {
+        public bool IsPageActive(string canonicalSlug) =>
+            !CanonicalToPageSetting.TryGetValue(canonicalSlug, out var page) || page.IsActive;
+    }
 
     public sealed class PageRouteResolver
     {

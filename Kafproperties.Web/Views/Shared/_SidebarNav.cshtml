@@ -11,6 +11,8 @@
     var routeMap = await RouteResolver.GetMapAsync();
     string PageSlug(string canonical) =>
         routeMap.CanonicalToSlug.TryGetValue(canonical, out var s) && !string.IsNullOrWhiteSpace(s) ? s : canonical;
+    bool IsActivePage(string canonical) => routeMap.IsPageActive(canonical);
+
     var aboutSlug = PageSlug("about");
     var visionSlug = PageSlug("vision-mission");
     var boardSlug = PageSlug("board-directors");
@@ -19,6 +21,17 @@
     var newsSlug = PageSlug("news");
     var insightsSlug = PageSlug("insights-articles");
     var contactSlug = PageSlug("contact");
+
+    var showAbout = IsActivePage("about");
+    var showVision = IsActivePage("vision-mission");
+    var showBoard = IsActivePage("board-directors");
+    var showAboutGroup = showAbout || showVision || showBoard;
+    var showServices = IsActivePage("services");
+    var showProperties = IsActivePage("properties");
+    var showNews = IsActivePage("news");
+    var showInsights = IsActivePage("insights-articles");
+    var showMediaGroup = showNews || showInsights;
+    var showContact = IsActivePage("contact");
 
     var menuServices = await ServiceCatalog.GetMenuServicesAsync();
     var contactSettings = await ContactService.GetSiteSettingsAsync();
@@ -55,48 +68,77 @@
                     <a href="@(isArabic ? "/ar" : "/")" title="@(isArabic ? "الرئيسية" : "Home")">@(isArabic ? "الرئيسية" : "Home")</a>
                 </li>
 
-                <li class="dropdown">
-                    <a data-bs-toggle="dropdown" href="#" title="@(isArabic ? "من نحن" : "About Us")">
-                        @(isArabic ? "من نحن" : "About Us") <i class="fas fa-angle-@(isArabic ? "left" : "right")"></i>
-                    </a>
-                    <ul class="dropdown-menu second-level">
-                        <li><a href="@prefix/@aboutSlug" title="@(isArabic ? "نبذة عن الشركة" : "Company Overview")">@(isArabic ? "نبذة عن الشركة" : "Company Overview")</a></li>
-                        <li><a href="@prefix/@visionSlug" title="@(isArabic ? "الرؤية والرسالة والقيم" : "Vision Mission Values")">@(isArabic ? "الرؤية والرسالة والقيم" : "Vision Mission Values")</a></li>
-                        <li><a href="@prefix/@boardSlug" title="@(isArabic ? "مجلس الإدارة" : "Board of Directors")">@(isArabic ? "مجلس الإدارة" : "Board of Directors")</a></li>
-                    </ul>
-                </li>
+                @if (showAboutGroup)
+                {
+                    <li class="dropdown">
+                        <a data-bs-toggle="dropdown" href="#" title="@(isArabic ? "من نحن" : "About Us")">
+                            @(isArabic ? "من نحن" : "About Us") <i class="fas fa-angle-@(isArabic ? "left" : "right")"></i>
+                        </a>
+                        <ul class="dropdown-menu second-level">
+                            @if (showAbout)
+                            {
+                                <li><a href="@prefix/@aboutSlug" title="@(isArabic ? "نبذة عن الشركة" : "Company Overview")">@(isArabic ? "نبذة عن الشركة" : "Company Overview")</a></li>
+                            }
+                            @if (showVision)
+                            {
+                                <li><a href="@prefix/@visionSlug" title="@(isArabic ? "الرؤية والرسالة والقيم" : "Vision Mission Values")">@(isArabic ? "الرؤية والرسالة والقيم" : "Vision Mission Values")</a></li>
+                            }
+                            @if (showBoard)
+                            {
+                                <li><a href="@prefix/@boardSlug" title="@(isArabic ? "مجلس الإدارة" : "Board of Directors")">@(isArabic ? "مجلس الإدارة" : "Board of Directors")</a></li>
+                            }
+                        </ul>
+                    </li>
+                }
 
-                <li class="dropdown">
-                    <a data-bs-toggle="dropdown" href="@prefix/@servicesSlug" title="@(isArabic ? "خدماتنا" : "Services")">
-                        @(isArabic ? "خدماتنا" : "Services") <i class="fas fa-angle-@(isArabic ? "left" : "right")"></i>
-                    </a>
-                    <ul class="dropdown-menu second-level">
-                        @foreach (var s in menuServices)
-                        {
-                            var svcTitle = isArabic && !string.IsNullOrWhiteSpace(s.TitleAr) ? s.TitleAr : s.Title;
-                            <li><a href="@prefix/@servicesSlug/@s.PageUrl" title="@svcTitle">@svcTitle</a></li>
-                        }
-                       
-                    </ul>
-                </li>
+                @if (showServices)
+                {
+                    <li class="dropdown">
+                        <a data-bs-toggle="dropdown" href="@prefix/@servicesSlug" title="@(isArabic ? "خدماتنا" : "Services")">
+                            @(isArabic ? "خدماتنا" : "Services") <i class="fas fa-angle-@(isArabic ? "left" : "right")"></i>
+                        </a>
+                        <ul class="dropdown-menu second-level">
+                            @foreach (var s in menuServices)
+                            {
+                                var svcTitle = isArabic && !string.IsNullOrWhiteSpace(s.TitleAr) ? s.TitleAr : s.Title;
+                                <li><a href="@prefix/@servicesSlug/@s.PageUrl" title="@svcTitle">@svcTitle</a></li>
+                            }
+                        </ul>
+                    </li>
+                }
 
-                <li>
-                    <a href="@prefix/@propertiesSlug" title="@(isArabic ? "عقاراتنا" : "Our Properties")">@(isArabic ? "عقاراتنا" : "Our Properties")</a>
-                </li>
+                @if (showProperties)
+                {
+                    <li>
+                        <a href="@prefix/@propertiesSlug" title="@(isArabic ? "عقاراتنا" : "Our Properties")">@(isArabic ? "عقاراتنا" : "Our Properties")</a>
+                    </li>
+                }
 
-                <li class="dropdown">
-                    <a data-bs-toggle="dropdown" href="#" title="@(isArabic ? "المركز الإعلامي" : "Media")">
-                        @(isArabic ? "المركز الإعلامي" : "Media") <i class="fas fa-angle-@(isArabic ? "left" : "right")"></i>
-                    </a>
-                    <ul class="dropdown-menu second-level">
-                        <li><a href="@prefix/@newsSlug" title="@(isArabic ? "الأخبار والمستجدات" : "News & Updates")">@(isArabic ? "الأخبار والمستجدات" : "News & Updates")</a></li>
-                        <li><a href="@prefix/@insightsSlug" title="@(isArabic ? "رؤى ومقالات" : "Insights & Articles")">@(isArabic ? "رؤى ومقالات" : "Insights & Articles")</a></li>
-                    </ul>
-                </li>
+                @if (showMediaGroup)
+                {
+                    <li class="dropdown">
+                        <a data-bs-toggle="dropdown" href="#" title="@(isArabic ? "المركز الإعلامي" : "Media")">
+                            @(isArabic ? "المركز الإعلامي" : "Media") <i class="fas fa-angle-@(isArabic ? "left" : "right")"></i>
+                        </a>
+                        <ul class="dropdown-menu second-level">
+                            @if (showNews)
+                            {
+                                <li><a href="@prefix/@newsSlug" title="@(isArabic ? "الأخبار والمستجدات" : "News & Updates")">@(isArabic ? "الأخبار والمستجدات" : "News & Updates")</a></li>
+                            }
+                            @if (showInsights)
+                            {
+                                <li><a href="@prefix/@insightsSlug" title="@(isArabic ? "رؤى ومقالات" : "Insights & Articles")">@(isArabic ? "رؤى ومقالات" : "Insights & Articles")</a></li>
+                            }
+                        </ul>
+                    </li>
+                }
 
-                <li>
-                    <a href="@prefix/@contactSlug" title="@(isArabic ? "اتصل بنا" : "Contact Us")">@(isArabic ? "اتصل بنا" : "Contact Us")</a>
-                </li>
+                @if (showContact)
+                {
+                    <li>
+                        <a href="@prefix/@contactSlug" title="@(isArabic ? "اتصل بنا" : "Contact Us")">@(isArabic ? "اتصل بنا" : "Contact Us")</a>
+                    </li>
+                }
 
                 <li>
                     <div class="side-left-menu-close close-side"></div>

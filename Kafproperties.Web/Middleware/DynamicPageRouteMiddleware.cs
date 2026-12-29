@@ -85,21 +85,38 @@ namespace Kafproperties.Web.Middleware
             var map = await resolver.GetMapAsync(context.RequestAborted);
             var prefix = isArabic ? "/ar" : string.Empty;
 
-            // Case 1: Request uses the CURRENT Admin-configured custom slug -> rewrite internally to canonical controller route
-            if (map.SlugToCanonical.TryGetValue(normalizedSeg, out var canonical) &&
-                !string.Equals(canonical, normalizedSeg, StringComparison.OrdinalIgnoreCase))
+            // Case 1: Request uses the CURRENT Admin-configured custom slug
+            if (map.SlugToCanonical.TryGetValue(normalizedSeg, out var canonical))
             {
-                request.Path = new PathString($"{prefix}/{canonical}{remainder}");
+                if (!map.IsPageActive(canonical))
+                {
+                    context.Response.StatusCode = StatusCodes.Status404NotFound;
+                    return;
+                }
+
+                if (!string.Equals(canonical, normalizedSeg, StringComparison.OrdinalIgnoreCase))
+                {
+                    request.Path = new PathString($"{prefix}/{canonical}{remainder}");
+                }
+
                 await _next(context);
                 return;
             }
 
-            // Case 2: Request uses an OLD canonical slug that has been renamed in Admin -> 301 redirect to new slug
-            if (map.CanonicalToSlug.TryGetValue(normalizedSeg, out var activeSlug) &&
-                !string.Equals(activeSlug, normalizedSeg, StringComparison.OrdinalIgnoreCase))
+            // Case 2: Request uses an OLD canonical slug that has been renamed in Admin
+            if (map.CanonicalToSlug.TryGetValue(normalizedSeg, out var activeSlug))
             {
-                context.Response.Redirect($"{prefix}/{activeSlug}{remainder}{request.QueryString}", permanent: true);
-                return;
+                if (!map.IsPageActive(normalizedSeg))
+                {
+                    context.Response.StatusCode = StatusCodes.Status404NotFound;
+                    return;
+                }
+
+                if (!string.Equals(activeSlug, normalizedSeg, StringComparison.OrdinalIgnoreCase))
+                {
+                    context.Response.Redirect($"{prefix}/{activeSlug}{remainder}{request.QueryString}", permanent: true);
+                    return;
+                }
             }
 
             await _next(context);

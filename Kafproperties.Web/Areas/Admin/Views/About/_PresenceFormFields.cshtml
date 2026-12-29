@@ -20,8 +20,9 @@
         <textarea asp-for="DescriptionAr" rows="3" class="admin-textarea dir-rtl"></textarea>
     </div>
     <div class="col-md-6">
+        <small style="display: block; color: #8b9093; margin-top: 4px; font-size: 12.5px;">Recommended size:750x 950px.</small>
         <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
-            Label = "Region Photo (Optional)",
+            Label = "Region Photo ",
             FileInputName = "ImageFile",
             FileInputId = "presImgFile",
             PreviewContainerId = "presImgPreviewBox",

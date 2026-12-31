@@ -1,5 +1,19 @@
 @charset "UTF-8";
 
+@import url(https://db.onlinewebfonts.com/c/ac20dadb811c9e3dbc05a6373b1fe6ce?family=ManifaPro2+Regular);
+@import url(https://db.onlinewebfonts.com/c/159f604fdbcf3fed6f75725dcf6229a5?family=ManifaPro2+Bold);
+
+@font-face {
+    font-family: "ManifaPro2 Regular";
+    src: url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.eot");
+    src: url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.eot?#iefix")format("embedded-opentype"), url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.woff2")format("woff2"), url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.woff")format("woff"), url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.ttf")format("truetype"), url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.svg#ManifaPro2 Regular")format("svg");
+}
+
+@font-face {
+    font-family: "ManifaPro2 Bold";
+    src: url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.eot");
+    src: url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.eot?#iefix")format("embedded-opentype"), url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.woff2")format("woff2"), url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.woff")format("woff"), url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.ttf")format("truetype"), url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.svg#ManifaPro2 Bold")format("svg");
+}
 
 /* ===================================
     01. Google font
@@ -11,7 +25,7 @@
     02. Reset
 ====================================== */
 html {font-size: 16px;}
-body {font-family: 'Montserrat', sans-serif; -webkit-font-smoothing: antialiased; font-smoothing: antialiased; font-size:16px; color:#545454; font-weight: 500;line-height: 24px;direction: rtl;}
+body {font-family: 'ManifaPro2 Regular', sans-serif; -webkit-font-smoothing: antialiased; font-smoothing: antialiased; font-size:16px; color:#545454; font-weight: 500;line-height: 24px;direction: rtl;}
 body, html {height: 100%; -moz-osx-font-smoothing: grayscale;}
 a, a:active, a:focus {color: #6f6f6f; text-decoration: none;}
 a:hover, a:active{color: var(--base-color); text-decoration: none;}
@@ -59,11 +73,12 @@ header [class^="container-"] [class^="col-"], header [class^="container-"] [clas
 ====================================== */
 
 /* font family */
-.alt-font {font-family: 'Montserrat', sans-serif; font-weight: 500}
-.main-font {font-family: 'Montserrat', sans-serif;}
+.alt-font {font-family: 'ManifaPro2 Bold', sans-serif; font-weight: 500}
+.main-font {font-family: 'ManifaPro2 Regular', sans-serif;}
 
 /* heading */
-h1, h2, h3, h4, h5, h6 {margin:0 0 25px; padding:0; letter-spacing: 0; font-weight: 400;text-transform: uppercase;}
+h1, h2, h3, h4, h5, h6 {margin:0 0 25px; padding:0; letter-spacing: 0; font-weight: 400;text-transform: uppercase;font-family: "ManifaPro2 Bold";}
+}
 h1 {font-size:60px; line-height: 60px;}
 h2 {font-size:50px; line-height:50px}
 h3 {font-size:44px; line-height:44px}
